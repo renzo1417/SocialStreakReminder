@@ -1,30 +1,38 @@
 # Social Streak Reminder
 
-A .NET 10 Blazor Web App for manually tracking Snapchat, TikTok, Instagram, BeReal, and Duolingo streaks. The landing page, demo authentication, and app screens are based on the [SocialStreak reminder section of Figma Page 2](https://www.figma.com/design/1Sc5tqlJG0mHiob0yNtvri/Full-app-design?node-id=405-39404).
+A .NET 10 Blazor Web App for manually tracking daily streaks across Snapchat, TikTok, Instagram, BeReal, and Duolingo. Built with Tailwind CSS, it helps you log check-ins, manage streak freezes and recoveries, and stay on top of reminders in one place.
 
-## Run on Windows
+## Features
 
-Install the .NET 10 SDK and Node.js 22 or later, then run these commands from this folder.
+- Track daily streaks across multiple social and habit platforms
+- Log check-ins, streak freezes, and streak recoveries
+- View upcoming reminders and in-app alerts (with optional browser notifications)
+- Demo authentication and onboarding flow with browser-persisted state
+
+## Tech Stack
+
+- **.NET 10** (Blazor Web App)
+- **Tailwind CSS v4**
+- **JavaScript** (local persistence & browser notification worker)
+
+## Getting Started
+
+Make sure you have the **.NET 10 SDK** and **Node.js 22+** installed, then run:
 
 ```powershell
-npm.cmd ci
-npm.cmd run css:build
+npm ci
+npm run css:build
 dotnet build
 dotnet run --launch-profile http
 ```
 
-Open [localhost:5091](http://localhost:5091). Use `npm.cmd run css:watch` and `dotnet watch` in separate terminals when working on the UI.
+Open `http://localhost:5091` in your browser.
 
-## Demo accounts and data
+For active UI development, run `npm run css:watch` and `dotnet watch` in separate terminals.
 
-Sign in with `mika@example.com` and `StreakDemo123!` for seeded streaks. To try first-run onboarding, create a demo account using an example address and open the verification link shown on the page. Password verification and recovery are demo interactions. Use sample passwords.
+## Demo Login
 
-Streaks, activity, and settings persist in the current browser. The sample and onboarding profiles have separate data. A private window starts with fresh demo data. Check in after completing the activity in the original app. Freeze and restore actions record what already happened there.
+- **Email:** `mika@example.com`
+- **Password:** `StreakDemo123!`
 
-Reminder timing works while an app tab is running. The Alerts page works with browser notifications disabled. Optional browser notifications require browser support and permission. Use localhost or HTTPS to test delivery.
-
-## Design coverage
-
-The [Figma screen map](docs/figma-coverage.md) identifies each frame and how to reach it. The desktop app and auth references use 1440 px, and mobile uses 390 px. The landing page also has a 768 px tablet reference.
-
-Tailwind compiles from `Styles/site.css` into `wwwroot/app.css`. The original mascot, platform logos, icons, and supporting artwork are stored under `wwwroot/assets`. Typography uses SF Pro Rounded or the platform’s rounded system font where available, with the bundled, OFL-licensed Nunito fallback.
+You can also create a new demo account to try the onboarding flow. All data is stored locally in your browser.
