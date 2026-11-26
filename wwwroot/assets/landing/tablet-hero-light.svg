@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="378.4" height="482" viewBox="0 0 378.4 482" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Warm reflected light" cx="189.2" cy="241" rx="189.2" ry="241" fill="url(#paint0_radial_0_461)"/>
+<defs>
+<radialGradient id="paint0_radial_0_461" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(186.864 241) scale(233.58 241)">
+<stop stop-color="#FFD7B8"/>
+<stop offset="0.7" stop-color="#FFD7B8" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#FFD7B8" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

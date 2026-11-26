@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="123" height="123" viewBox="0 0 123 123" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Streak flame illustration">
+<path id="Vector" d="M57.6 7.2C63.6 21.6 79.2 27 82.8 43.2C88.8 40.8 92.4 36 94.2 30C108.6 39.6 115.2 54.6 115.2 69C115.2 96 94.2 114 62.4 114C31.8 114 9 96.6 9 72C9 55.8 17.4 42.6 28.2 34.8C26.4 45.6 32.4 52.2 36.6 54.6C36.6 33 44.4 16.2 57.6 7.2Z" fill="url(#paint0_linear_0_467)" stroke-width="6" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M57.6 7.2C63.6 21.6 79.2 27 82.8 43.2C88.8 40.8 92.4 36 94.2 30C108.6 39.6 115.2 54.6 115.2 69C115.2 96 94.2 114 62.4 114C31.8 114 9 96.6 9 72C9 55.8 17.4 42.6 28.2 34.8C26.4 45.6 32.4 52.2 36.6 54.6C36.6 33 44.4 16.2 57.6 7.2Z" fill="url(#paint1_linear_0_467)"/>
+<path id="Vector_3" opacity="0.76" d="M13.2 84.6C24 100.2 41.4 105 62.4 105C85.2 105 103.2 96.6 111 81.6C105 100.8 86.4 114 62.4 114C39 114 21 104.4 13.2 84.6Z" fill="#D74827"/>
+<path id="Vector_4" opacity="0.93" d="M62.4 29.4C67.2 43.8 76.8 48 76.8 60.6C81 59.4 84.6 56.4 86.4 52.8C94.8 62.4 97.8 71.4 94.8 82.2C91.2 93.6 79.8 100.8 63 100.8C45.6 100.8 33.6 92.4 32.4 79.8C31.2 70.8 34.2 63.6 41.4 57C43.8 62.4 46.2 65.4 51 67.2C48 52.2 53.4 39.6 62.4 29.4Z" fill="#FFE6B5"/>
+<path id="Vector_5" d="M45.6 71.4C47.4 69 49.8 68.4 52.2 69.6M71.4 69.6C73.8 68.4 76.2 69 78 71.4" stroke-width="1.8" stroke-linecap="round" stroke="#3C2527"/>
+<path id="Vector_6" d="M52.2 82.44C53.6249 82.44 54.78 80.7208 54.78 78.6C54.78 76.4792 53.6249 74.76 52.2 74.76C50.7751 74.76 49.62 76.4792 49.62 78.6C49.62 80.7208 50.7751 82.44 52.2 82.44Z" fill="#3C2527"/>
+<path id="Vector_7" d="M73.8 82.44C75.1918 82.44 76.32 80.7208 76.32 78.6C76.32 76.4792 75.1918 74.76 73.8 74.76C72.4082 74.76 71.28 76.4792 71.28 78.6C71.28 80.7208 72.4082 82.44 73.8 82.44Z" fill="#3C2527"/>
+<path id="Vector_8" d="M59.4 82.8H67.2C67.8 82.8 68.4 83.4 67.8 84C67.2 87.6 65.4 88.8 63 88.8C60.6 88.8 58.8 87 58.2 84C58.2 83.4 58.8 82.8 59.4 82.8Z" fill="#3C2527"/>
+<path id="Vector_9" opacity="0.67" d="M42.6 82.2C45 79.8 50.4 82.2 50.4 84C50.4 85.8 45 87 42.6 84.6C41.4 84 41.4 82.8 42.6 82.2ZM76.8 84C76.8 82.2 82.2 79.8 84.6 82.2C85.8 82.8 85.8 84 84.6 84.6C82.2 87 76.8 85.8 76.8 84Z" fill="#FF6334"/>
+<path id="Vector_10" opacity="0.52" d="M20.4 75C17.4 60.6 25.2 48.6 28.8 45.6M60 16.8C63 24 67.2 26.4 70.2 33" stroke-width="2.4" stroke-linecap="round" stroke="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_467" x1="9" y1="7.2" x2="48.6851" y2="113.854" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFCF7E"/>
+<stop offset="1" stop-color="#FF6334"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_467" x1="9" y1="7.2" x2="48.6851" y2="113.854" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFCF7E"/>
+<stop offset="1" stop-color="#FF6334"/>
+</linearGradient>
+</defs>
+</svg>

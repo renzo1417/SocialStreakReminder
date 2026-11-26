@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="310" height="215" viewBox="0 0 310 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Backdrop grid" clip-path="url(#clip0_0_25)">
+<path id="Vector" opacity="0.14" d="M32 0V215M64 0V215M96 0V215M128 0V215M160 0V215M192 0V215M224 0V215M256 0V215M288 0V215M0 32H310M0 64H310M0 96H310M0 128H310M0 160H310M0 192H310" stroke="#2B3A12"/>
+</g>
+<defs>
+<clipPath id="clip0_0_25">
+<rect width="310" height="215" fill="white"/>
+</clipPath>
+</defs>
+</svg>

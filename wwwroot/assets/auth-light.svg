@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="537" height="537" viewBox="0 0 537 537" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Warm reflected light" cx="268.5" cy="268.5" r="268.5" fill="url(#paint0_radial_0_92)"/>
+<defs>
+<radialGradient id="paint0_radial_0_92" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256.295 268.5) scale(305.114 319.643)">
+<stop stop-color="#E76C4B" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#E76C4B" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
