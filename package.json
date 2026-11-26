@@ -1,0 +1,15 @@
+{
+  "name": "social-streak-reminder",
+  "private": true,
+  "scripts": {
+    "css:build": "tailwindcss -i ./Styles/site.css -o ./wwwroot/app.css --minify",
+    "css:watch": "tailwindcss -i ./Styles/site.css -o ./wwwroot/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.2.0"
+  }
+}
