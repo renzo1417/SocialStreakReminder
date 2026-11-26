@@ -1,0 +1,185 @@
+@page "/app"
+@layout AppLayout
+@inherits LiveAppPage
+@inject NavigationManager Nav
+
+<PageTitle>Today · Social Streak</PageTitle>
+
+@{
+    var lineup = Store.State.Streaks;
+    var total = lineup.Count;
+    var next = Store.Alerts.FirstOrDefault()?.Streak;
+    var otherReminder = Store.Alerts.Skip(1).FirstOrDefault() ?? Store.Alerts.FirstOrDefault();
+    var recovery = lineup.OrderByDescending(x => x.Freezes + x.Restores).FirstOrDefault();
+    var done = lineup.Count(x => Store.Status(x) == StreakStatus.Done);
+    var attention = lineup.Count(x => Store.Status(x) is StreakStatus.Urgent or StreakStatus.DueSoon);
+    var checkedStreak = lineup.FirstOrDefault(x => x.Id == Checked);
+    var confirmed = checkedStreak is not null && Store.Status(checkedStreak) == StreakStatus.Done &&
+        Store.State.CheckIns.Any(x => x.StreakId == checkedStreak.Id && x.AtUtc == checkedStreak.LastCheckInUtc && x.Before is not null);
+    var titleNote = total == 0 ? "Your next check-in will show up here." :
+        confirmed ? $"{checkedStreak!.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()} is checked in for today." :
+        attention == 0 ? "You’re all set for now." : $"{attention} {(attention == 1 ? "streak needs" : "streaks need")} your attention.";
+}
+
+<div class="today-view">
+<AppHeading Title="Today" Subtitle="@titleNote" Class="today-heading">
+    <Actions>
+        @if (total > 0)
+        {
+            <a class="app-button add-today" href="/app/streaks/new" aria-label="Add streak">
+                <span class="screen-desktop">Add streak</span><span class="screen-mobile"><Icon Name="plus" OnInk="true" /></span>
+            </a>
+        }
+    </Actions>
+</AppHeading>
+
+@if (total == 0)
+{
+    <section class="app-card empty-today">
+        <div class="empty-start">
+            <span class="app-tip-icon"><Icon Name="plus" /></span>
+            <h2>Add your first streak</h2>
+            <p class="app-muted">Pick an app, enter the count you already have, and choose when your streak resets.</p>
+            <a class="app-button" href="/app/streaks/new?first=true">Add streak</a>
+        </div>
+        <div class="empty-today-options">
+            <h2 class="app-section-title">Choose an app you already use</h2>
+            <div class="empty-platforms">
+                @foreach (var platform in StreakRules.Platforms)
+                {
+                    <a href="@($"/app/streaks/new?first=true&platform={platform}")"><PlatformMark Platform="@platform" /> @platform</a>
+                }
+            </div>
+            <p class="app-muted app-small">Your first streak will appear in your lineup.</p>
+        </div>
+    </section>
+}
+else
+{
+    <div class="today-grid">
+        <section class="priority-panel" aria-label="Next check-in">
+            <picture class="priority-art priority-glow"><source media="(max-width: 1023px)" srcset="/assets/priority-glow-mobile.svg" /><img src="/assets/priority-glow.svg" alt="" /></picture>
+            <picture class="priority-art priority-orbit"><source media="(max-width: 1023px)" srcset="/assets/priority-orbit-mobile.svg" /><img src="/assets/priority-orbit.svg" alt="" /></picture>
+            <picture class="priority-art priority-flame"><source media="(max-width: 1023px)" srcset="/assets/flame-mobile.svg" /><img src="/assets/flame.svg" alt="" /></picture>
+            <img src="/assets/priority-spark.svg" class="priority-art priority-spark" alt="" />
+            @if (next is not null)
+            {
+                <div class="next-byline"><PlatformMark Platform="@next.Platform" Bare="true" /><div><strong>Next check-in</strong><small>@next.Name · @next.Platform</small></div></div>
+                <h2>@Store.Countdown(next)</h2>
+                <div class="priority-status"><StatusBadge Status="Store.Status(next)" /><a class="screen-desktop" href="@($"/app/streaks/{next.Id}")">View streak</a></div>
+                <button class="app-button accent next-done" disabled="@_busy" @onclick="() => CheckInAsync(next.Id)">Done</button>
+            }
+            else
+            {
+                <div class="next-byline"><Icon Name="check" /> <strong>Today’s check-ins</strong></div>
+                <h2>All caught up</h2>
+                <p>See every streak in your lineup.</p>
+                <a class="app-button accent next-done" href="/app/streaks">View streaks</a>
+            }
+        </section>
+
+        <section class="app-card progress-panel">
+            <h2 class="app-card-title">Today’s progress</h2>
+            <div class="progress-main">
+                <div><strong class="progress-count screen-desktop">@done of @total</strong><p class="app-muted"><span class="screen-mobile">@done of @total</span><span class="screen-desktop">streaks</span> checked in</p></div>
+                <div class="progress-ticks" aria-label="@($"{done} of {total} streaks checked in")">
+                    @for (var i = 0; i < Math.Min(total, 8); i++)
+                    {
+                        <span class="@(i < done ? "filled" : null)"></span>
+                    }
+                </div>
+            </div>
+            <div class="progress-week screen-desktop">
+                <p>Last 7 days</p>
+                <div class="week-grid">
+                    @for (var i = -6; i <= 0; i++)
+                    {
+                        var date = StreakRules.LocalDate(Store.Now, Store.State.TimeZoneId).AddDays(i);
+                        var completed = Store.State.CheckIns.Any(check => StreakRules.LocalDate(check.AtUtc, Store.State.TimeZoneId) == date);
+                        <div><span class="@(completed ? "used" : null) @(i == 0 ? "current" : null)" title="@(completed ? "Checked in" : "No check-in")">@if (completed) { <Icon Name="check" /> } else { <b>•</b> }</span><small>@date.ToString("ddd", System.Globalization.CultureInfo.InvariantCulture)[0]</small></div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="today-lineup">
+            <header><h2 class="app-section-title">Your streaks</h2><a href="/app/streaks">See all</a></header>
+            <StreakList Rows="lineup.Take(6).ToArray()" CheckIn="CheckInAsync" />
+        </section>
+
+        <div class="today-support">
+        <section class="app-card reminders-recovery">
+            <div class="screen-desktop">
+                <h2 class="app-card-title">Reminders and recovery</h2>
+                <p class="app-muted app-small">Keep the next deadline in view.</p>
+            </div>
+            <a class="recovery-row" href="/app/alerts">
+                <span class="app-tip-icon"><Icon Name="bell" /></span>
+                <span><strong class="screen-desktop">Next reminder</strong><strong class="screen-mobile">Reminders</strong><small class="screen-desktop">@(otherReminder?.Streak.Name ?? "You’re caught up")</small><small class="screen-mobile">View upcoming</small></span>
+                @if (otherReminder is not null) { <strong class="screen-desktop recovery-time">@StreakRules.Countdown(otherReminder.Remaining)</strong> }
+                <span class="screen-desktop"><Icon Name="chevron" /></span>
+            </a>
+            <a class="recovery-row" href="/app/freeze">
+                <span class="app-tip-icon blue"><Icon Name="snow" /></span>
+                <span><strong class="screen-desktop">Freeze and restore</strong><strong class="screen-mobile">Freezes and restores</strong><small class="screen-desktop">@(recovery is null ? "View the freeze log" : $"{recovery.Name} · {recovery.Freezes} freezes, {recovery.Restores} restore")</small><small class="screen-mobile">View my balances</small></span>
+                <span class="screen-desktop"><Icon Name="chevron" /></span>
+            </a>
+            <a class="app-link screen-desktop" href="/app/freeze/history">View freeze history</a>
+        </section>
+        @if (confirmed && checkedStreak is not null)
+        {
+            <div class="app-message success today-receipt">
+                <span class="app-tip-icon green"><Icon Name="check" /></span>
+                <div>
+                    <strong role="status">@checkedStreak.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() checked in · @checkedStreak.Count days</strong>
+                    <button type="button" @onclick="() => UndoAsync(checkedStreak.Id)" disabled="@_busy">Undo</button>
+                </div>
+            </div>
+        }
+        </div>
+    </div>
+}
+@if (_error is not null)
+{
+    <p class="app-message error mt-4" role="alert">@_error</p>
+}
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Checked { get; set; }
+    private bool _busy;
+    private string? _error;
+
+    private async Task CheckInAsync(string id)
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (await Store.CheckInAsync(id)) Nav.NavigateTo($"/app?checked={id}", replace: true);
+            else _error = "This streak is already checked in or its window has closed.";
+        }
+        catch (JSException)
+        {
+            _error = "Couldn’t save your check-in. Try again.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task UndoAsync(string id)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            if (await Store.UndoCheckInAsync(id)) Nav.NavigateTo("/app", replace: true);
+            else _error = "This check-in can’t be undone because the streak has changed.";
+        }
+        catch (JSException) { _error = "Couldn’t undo your check-in. Try again."; }
+        finally { _busy = false; }
+    }
+}

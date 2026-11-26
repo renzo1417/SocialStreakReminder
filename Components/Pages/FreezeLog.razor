@@ -1,0 +1,87 @@
+@page "/app/freeze"
+@page "/app/freeze/history"
+@layout AppLayout
+@inherits LiveAppPage
+@inject NavigationManager Nav
+
+<PageTitle>@(History ? "Freeze and restore activity" : "Freeze log") · Social Streak</PageTitle>
+
+@{
+    var balances = Store.State.Streaks.OrderByDescending(x => x.Freezes + x.Restores).ThenBy(x => x.DeadlineUtc).ToArray();
+    var activity = Store.RecoveryActivity().ToArray();
+    var recent = activity.Where(x => x.Kind != RecoveryKind.Expired).Take(3).ToArray();
+    var receipt = activity.FirstOrDefault(x => x.Id == Recorded && x.Kind != RecoveryKind.Expired);
+    var receiptStreak = receipt is null ? null : balances.FirstOrDefault(x => x.Id == receipt.StreakId);
+}
+<div class="freeze-view">
+@if (History)
+{
+    <AppHeading Title="Freeze and restore activity" Subtitle="Events you’ve recorded across your apps." BackHref="/app/freeze" BackLabel="Freeze log" />
+    <div class="freeze-grid">
+        <section class="app-card app-panel activity-panel">
+            @if (activity.Length > 0) { <RecoveryRows Entries="activity" /> }
+            else { <h2 class="app-card-title">No activity yet</h2><p class="app-small app-muted">Recorded events will appear here.</p> }
+        </section>
+        <section class="app-card app-panel history-rail screen-desktop">
+            <h2 class="app-card-title">Balances in the freeze log</h2>
+            <p class="app-small app-muted">See what’s left for each streak.</p>
+            @foreach (var streak in balances)
+            {
+                <a href="@($"/app/freeze/balance/{streak.Id}")"><PlatformMark Platform="@streak.Platform" Bare="true" /> <span>@streak.Name</span> <strong>@streak.Freezes · @streak.Restores</strong></a>
+            }
+            <a class="app-link" href="/app/freeze/event">Record event</a>
+        </section>
+    </div>
+}
+else
+{
+    <AppHeading Title="Freeze log" Subtitle="See what you’ve used and what you have left." Class="freeze-heading">
+        <Actions><a class="app-button record-action" href="/app/freeze/event">Record event</a></Actions>
+    </AppHeading>
+    @if (balances.Length == 0)
+    {
+        <section class="app-card app-panel freeze-empty">
+            <span class="app-tip-icon blue"><Icon Name="snow" /></span>
+            <h2 class="app-section-title">No freezes or restores yet</h2>
+            <p class="app-muted">Add a streak to track your remaining balances and activity.</p>
+            <a class="app-button" href="/app/streaks/new">Add streak</a>
+        </section>
+    }
+    else
+    {
+        <div class="freeze-grid">
+            <section class="freeze-balances">
+                @if (receipt is not null && receiptStreak is not null)
+                {
+                    <div class="app-message success freeze-receipt" role="status">
+                        <span class="app-tip-icon green"><Icon Name="check" /></span>
+                        <span><strong>@RecoveryRows.Title(receipt.Kind)</strong><br />@receiptStreak.Name has @Quantity(receipt.Remaining, receipt.Kind == RecoveryKind.Freeze ? "freeze" : "restore") left.</span>
+                    </div>
+                }
+                <h2 class="app-section-title">Remaining balances</h2>
+                @foreach (var streak in balances)
+                {
+                    <a class="app-card balance-row" href="@($"/app/freeze/balance/{streak.Id}")" @key="streak.Id">
+                        <PlatformMark Platform="@streak.Platform" />
+                        <span class="balance-name"><strong>@streak.Name</strong><small>@streak.Platform</small></span>
+                        <span class="balance-counts"><strong>@Quantity(streak.Freezes, "freeze")</strong><span>@Quantity(streak.Restores, "restore")</span></span>
+                        <span class="screen-desktop"><Icon Name="chevron" /></span>
+                    </a>
+                }
+            </section>
+            <section class="app-card app-panel recent-events">
+                <header><h2 class="app-card-title">Recent events</h2><a class="app-link screen-mobile" href="/app/freeze/history">View all</a></header>
+                @if (recent.Length > 0) { <RecoveryRows Entries="recent" /> }
+                else { <p class="app-small app-muted">Record a freeze or restore to see it here.</p> }
+                <a class="app-link screen-desktop" href="/app/freeze/history">View all activity</a>
+            </section>
+        </div>
+    }
+}
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Recorded { get; set; }
+    private bool History => new Uri(Nav.Uri).AbsolutePath.EndsWith("/history", StringComparison.Ordinal);
+    public static string Quantity(int count, string item) => $"{count} {item}{(count == 1 ? "" : "s")}";
+}

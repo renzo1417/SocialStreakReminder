@@ -1,0 +1,357 @@
+@page "/app/reminders"
+@page "/app/reminders/timing/{Tier}"
+@page "/app/reminders/delivery"
+@page "/app/reminders/delivery/{DeliveryStep}"
+@layout AppLayout
+@using System.Globalization
+@using SocialStreakReminder.Data
+@inject DemoStore Store
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<PageTitle>@PageHeading · Social Streak Reminder</PageTitle>
+
+@if (IsDelivery)
+{
+    <div class="reminder-delivery @(DeliveryStep == "permission" ? "permission-width" : "")">
+        <header class="reminder-title">
+            <h1>@PageHeading</h1>
+            <p>@DeliveryDescription</p>
+        </header>
+        @if (DeliveryStep == "permission")
+        {
+            <section class="reminder-card permission-card">
+                <span class="delivery-symbol violet"><Icon Name="bell" /></span>
+                <h2>Allow notifications?</h2>
+                <p>Social Streak Reminder can alert you when a tracked streak is close to expiring.</p>
+                <div class="permission-actions flex flex-wrap gap-3">
+                    <button class="reminder-button allow-button" type="button" @onclick="RequestPermission" disabled="@requesting">Allow</button>
+                    <button class="reminder-button reminder-secondary block-button" type="button" @onclick="BlockNotifications" disabled="@requesting">Block</button>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="reminder-card delivery-card">
+                <div class="delivery-main">
+                    <div class="delivery-illustration" aria-hidden="true">
+                        <img class="delivery-grid-art" src="/assets/notification-grid.svg" alt="" width="316" height="151" />
+                        <img class="delivery-sparkle-large" src="/assets/notification-sparkle-large.svg" alt="" width="22" height="22" />
+                        <img class="delivery-sparkle-small" src="/assets/notification-sparkle-small.svg" alt="" width="17" height="17" />
+                        <span class="delivery-illustration-tile"><Icon Name="bell" /></span>
+                    </div>
+                    <span class="delivery-symbol desktop-symbol @(DeliveryIsBlocked ? "blue" : "peach")">
+                        @if (DeliveryIsBlocked)
+                        {
+                            <img src="/assets/notification-lock.svg" alt="" width="24" height="24" />
+                        }
+                        else
+                        {
+                            <Icon Name="bell" />
+                        }
+                    </span>
+                    <h2>@DeliveryCardHeading</h2>
+                    <p>@DeliveryCardDescription</p>
+                    <div class="delivery-actions flex flex-col items-start">
+                        @if (DeliveryIsBlocked)
+                        {
+                            <a class="reminder-button delivery-primary" href="/app/reminders">Open alert preferences</a>
+                        }
+                        else if (DeliveryEnabled)
+                        {
+                            <button class="reminder-button delivery-primary" type="button" @onclick="DisableDelivery" disabled="@requesting">Turn off notifications</button>
+                        }
+                        else
+                        {
+                            <a class="reminder-button delivery-primary" href="/app/reminders/delivery/permission">Enable notifications</a>
+                        }
+                        <a class="continue-link" href="/app">Continue to Today</a>
+                    </div>
+                </div>
+                <aside class="delivery-preview @(DeliveryIsBlocked ? "blue" : "peach")">
+                    <h2>@(DeliveryIsBlocked ? "While notifications are off" : "What a notification looks like")</h2>
+                    <p>@(DeliveryIsBlocked ? "You can still see upcoming reminders in Alerts." : "This is an example of a reminder outside the tab.")</p>
+                    <div class="delivery-example">
+                        <RemindersPreview Minutes="@draft.UrgentMinutes" />
+                    </div>
+                    @if (DeliveryIsBlocked)
+                    {
+                        <a class="delivery-link" href="/app/alerts">Open Alerts</a>
+                    }
+                </aside>
+            </section>
+        }
+    </div>
+}
+else if (Tier is not null)
+{
+    var current = Tiers.SingleOrDefault(item => item.Key == Tier);
+    <a class="reminder-back" href="/app/reminders"><Icon Name="back" /> Reminder preferences</a>
+    @if (current is null)
+    {
+        <header class="reminder-title invalid-tier">
+            <h1>Reminder timing</h1>
+            <p>Choose a tier from Reminder preferences.</p>
+        </header>
+    }
+    else
+    {
+        var selection = GetMinutes(current.Key);
+        <header class="reminder-title timing-title">
+            <h1>@current.Label timing</h1>
+            <p>@current.Question</p>
+        </header>
+        <div class="reminder-grid timing-grid">
+            <div class="reminder-card timing-choices">
+                @foreach (var minutes in current.Choices)
+                {
+                    var selected = selection == minutes;
+                    <button class="timing-choice @current.Key @(selected ? "is-selected" : "")" type="button"
+                            aria-pressed="@selected.ToString().ToLowerInvariant()"
+                            @onclick="() => ChooseTiming(current.Key, minutes)">
+                        <Icon Name="clock" />
+                        <span>@FormatLead(minutes)</span>
+                        @if (selected)
+                        {
+                            <span class="timing-check"><Icon Name="check" /></span>
+                        }
+                    </button>
+                }
+                <a class="timing-cancel" href="/app/reminders">Cancel</a>
+            </div>
+            <aside class="reminder-card timing-example">
+                <h2>What this changes</h2>
+                <p>Example for a streak that resets at midnight.</p>
+                <div class="timing-window @current.Key">
+                    <span><Icon Name="bell" /> @current.Label</span>
+                    <div class="flex items-end justify-between gap-2">
+                        <strong>@MidnightMinus(selection)</strong>
+                        <small>@FormatLead(selection)</small>
+                    </div>
+                </div>
+                <div class="timing-explanation">
+                    <strong>12:00 AM</strong>
+                    <p>The next check-in window starts.</p>
+                </div>
+            </aside>
+        </div>
+    }
+}
+else
+{
+    <a class="reminder-back" href="/app/alerts"><Icon Name="back" /> Alerts</a>
+    <header class="reminder-title preferences-title">
+        <h1>Reminder preferences</h1>
+        <p>Set when each tier alerts you.</p>
+    </header>
+    <div class="reminder-grid preferences-grid">
+        <div class="preferences-main">
+            @foreach (var item in Tiers)
+            {
+                var enabled = IsEnabled(item.Key);
+                <section class="reminder-card reminder-tier @item.Key">
+                    <div class="tier-heading flex items-center justify-between gap-4">
+                        <h2><span class="tier-dot"></span>@item.Label</h2>
+                        <button type="button" class="tier-switch @(enabled ? "is-on" : "")" role="switch"
+                                aria-label="@item.Label" aria-checked="@enabled.ToString().ToLowerInvariant()"
+                                @onclick="() => Toggle(item.Key)">
+                            <span></span>
+                        </button>
+                    </div>
+                    <p>@item.Description</p>
+                    <a class="tier-time" href="@($"/app/reminders/timing/{item.Key}")"
+                       aria-label="@($"{item.Label} timing, {FormatLead(GetMinutes(item.Key))}")">
+                        <span>@FormatLead(GetMinutes(item.Key))</span><Icon Name="down" />
+                    </a>
+                </section>
+            }
+            <button class="reminder-button save-preferences" type="button" @onclick="SavePreferences" disabled="@saving">Save preferences</button>
+            @if (saved)
+            {
+                <div class="preference-success flex items-start gap-3" role="status">
+                    <span class="success-symbol"><Icon Name="check" /></span>
+                    <div><b>Preferences saved</b><p>New reminder windows are ready.</p></div>
+                </div>
+            }
+        </div>
+        <aside class="reminder-card preference-example">
+            <h2>Reminder preview</h2>
+            <p>Example for a streak that resets at midnight.</p>
+            <div class="inline-notification-preview">
+                <RemindersPreview Minutes="@draft.UrgentMinutes" />
+            </div>
+            <div class="preference-delivery">
+                <strong>Delivery</strong>
+                <p>Your reminders appear in Alerts. Enable browser notifications to see them outside this tab.</p>
+                <a class="delivery-link" href="/app/reminders/delivery">Manage delivery</a>
+            </div>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Tier { get; set; }
+    [Parameter] public string? DeliveryStep { get; set; }
+
+    private static readonly TierInfo[] Tiers =
+    [
+        new("urgent", "Urgent", "Time is almost up.", "How much time should an urgent reminder leave?", [30, 60, 120]),
+        new("soon", "Due soon", "A reminder before the rush.", "How early should the due soon tier begin?", [180, 240, 360]),
+        new("early", "Early reminder", "A heads-up earlier in the day.", "How early should the first alert arrive?", [480, 720, 1080])
+    ];
+
+    private ReminderPreferences draft = new();
+    private bool saved;
+    private bool saving;
+    private bool requesting;
+
+    private bool IsDelivery => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("app/reminders/delivery", StringComparison.OrdinalIgnoreCase);
+    private bool DeliveryIsBlocked => DeliveryStep is "blocked" or "unsupported" or "declined";
+    private bool DeliveryEnabled => DeliveryStep == "enabled" || (DeliveryStep is null && Store.State.Preferences.BrowserNotificationsEnabled);
+
+    private string PageHeading => IsDelivery
+        ? DeliveryStep switch
+        {
+            "permission" => "Browser permission",
+            _ when DeliveryEnabled => "Notifications are on",
+            _ => DeliveryIsBlocked ? "Allow notifications" : "Turn on reminders"
+        }
+        : Tiers.SingleOrDefault(item => item.Key == Tier) is { } timing ? $"{timing.Label} timing" : "Reminder preferences";
+
+    private string DeliveryDescription => DeliveryStep switch
+    {
+        "permission" => "Choose how you want to receive streak reminders.",
+        _ when DeliveryEnabled => "We’ll remind you while Social Streak is open.",
+        _ => DeliveryIsBlocked ? "You can still check upcoming reminders in Alerts." : "A reminder before your streak runs out."
+    };
+
+    private string DeliveryCardHeading => DeliveryStep switch
+    {
+        "unsupported" => "Browser notifications aren’t available",
+        "declined" => "Browser notifications are off",
+        "blocked" => "Notifications are blocked",
+        _ when DeliveryEnabled => "Browser notifications are enabled",
+        _ => "Browser notifications"
+    };
+
+    private string DeliveryCardDescription => DeliveryStep switch
+    {
+        "unsupported" => "This browser doesn’t support notifications here. Upcoming reminders are still in Alerts.",
+        "declined" => "You can turn on browser notifications anytime from Settings.",
+        "blocked" => "Open this site’s permissions and allow notifications to receive alerts outside this tab.",
+        _ when DeliveryEnabled => "You can still see upcoming reminders anytime in Alerts.",
+        _ => "Allow notifications to get reminders while you’re away from the dashboard."
+    };
+
+    protected override void OnInitialized() => draft = Store.State.Preferences;
+
+    private int GetMinutes(string key) => key switch
+    {
+        "urgent" => draft.UrgentMinutes,
+        "soon" => draft.DueSoonMinutes,
+        _ => draft.EarlyMinutes
+    };
+
+    private bool IsEnabled(string key) => key switch
+    {
+        "urgent" => draft.UrgentEnabled,
+        "soon" => draft.DueSoonEnabled,
+        _ => draft.EarlyEnabled
+    };
+
+    private void Toggle(string key)
+    {
+        draft = key switch
+        {
+            "urgent" => draft with { UrgentEnabled = !draft.UrgentEnabled },
+            "soon" => draft with { DueSoonEnabled = !draft.DueSoonEnabled },
+            _ => draft with { EarlyEnabled = !draft.EarlyEnabled }
+        };
+        saved = false;
+    }
+
+    private void ChooseTiming(string key, int minutes)
+    {
+        draft = key switch
+        {
+            "urgent" => draft with { UrgentMinutes = minutes },
+            "soon" => draft with { DueSoonMinutes = minutes },
+            _ => draft with { EarlyMinutes = minutes }
+        };
+        saved = false;
+        Navigation.NavigateTo("/app/reminders");
+    }
+
+    private async Task SavePreferences()
+    {
+        if (saving) return;
+        saving = true;
+        try
+        {
+            await Store.SavePreferencesAsync(draft with { BrowserNotificationsEnabled = Store.State.Preferences.BrowserNotificationsEnabled });
+            saved = true;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task RequestPermission()
+    {
+        if (requesting) return;
+        requesting = true;
+        try
+        {
+            var permission = await Js.InvokeAsync<string>("streaks.notifications.request");
+            await SetBrowserNotifications(permission == "granted");
+            var destination = permission switch
+            {
+                "granted" => "enabled",
+                "denied" => "blocked",
+                "unsupported" => "unsupported",
+                _ => "declined"
+            };
+            Navigation.NavigateTo($"/app/reminders/delivery/{destination}");
+        }
+        catch (JSException)
+        {
+            Navigation.NavigateTo("/app/reminders/delivery/unsupported");
+        }
+        finally
+        {
+            requesting = false;
+        }
+    }
+
+    private async Task BlockNotifications()
+    {
+        await SetBrowserNotifications(false);
+        Navigation.NavigateTo("/app/reminders/delivery/blocked");
+    }
+
+    private async Task DisableDelivery()
+    {
+        if (requesting) return;
+        requesting = true;
+        try
+        {
+            await SetBrowserNotifications(false);
+            Navigation.NavigateTo("/app/reminders/delivery");
+        }
+        finally
+        {
+            requesting = false;
+        }
+    }
+
+    private Task SetBrowserNotifications(bool enabled) =>
+        Store.SavePreferencesAsync(Store.State.Preferences with { BrowserNotificationsEnabled = enabled });
+
+    private static string FormatLead(int minutes) => RemindersPreview.FormatLead(minutes);
+
+    private static string MidnightMinus(int minutes) =>
+        TimeOnly.MinValue.AddMinutes(-minutes).ToString("h:mm tt", CultureInfo.InvariantCulture);
+
+    private sealed record TierInfo(string Key, string Label, string Description, string Question, int[] Choices);
+}

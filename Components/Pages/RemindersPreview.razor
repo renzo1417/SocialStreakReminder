@@ -1,0 +1,21 @@
+<div class="notification-example">
+    <span class="notification-logo">
+        <img src="/assets/notification-tiktok.svg" alt="" width="24" height="24" />
+    </span>
+    <div class="notification-copy">
+        <span>Social Streak</span>
+        <strong>Jules’s streak ends at midnight</strong>
+        <small>Urgent · @FormatLead(Minutes)</small>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Minutes { get; set; }
+
+    internal static string FormatLead(int minutes) => minutes switch
+    {
+        < 60 => $"{minutes} minutes before",
+        60 => "1 hour before",
+        _ => $"{minutes / 60} hours before"
+    };
+}

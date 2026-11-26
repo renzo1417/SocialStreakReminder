@@ -1,0 +1,29 @@
+@page "/welcome"
+
+<PageTitle>Welcome | Social Streak Reminder</PageTitle>
+
+<div class="welcome-shell">
+    <AuthHeader Welcome="true" />
+    <main class="welcome-card">
+        <div class="welcome-art" aria-hidden="true">
+            <picture class="welcome-grid">
+                <source media="(max-width: 767px)" srcset="/assets/welcome-grid-mobile.svg" />
+                <img src="/assets/welcome-grid.svg" alt="" width="558" height="304" />
+            </picture>
+            <picture class="welcome-trail">
+                <source media="(max-width: 767px)" srcset="/assets/welcome-trail-mobile.svg" />
+                <img src="/assets/welcome-trail.svg" alt="" width="598" height="240" />
+            </picture>
+            <picture class="welcome-mascot">
+                <source media="(max-width: 767px)" srcset="/assets/welcome-mascot-mobile.svg" />
+                <img src="/assets/welcome-mascot.svg" alt="" width="220" height="220" />
+            </picture>
+            <img class="welcome-star" src="/assets/welcome-spark.svg" width="23" height="23" alt="" />
+            <img class="welcome-star-secondary" src="/assets/welcome-spark-large.svg" width="24" height="24" alt="" />
+        </div>
+        <h1>Make your first<br class="welcome-break-mobile" /> streak<br class="welcome-break-desktop" /> count</h1>
+        <p>Add a streak from Snapchat, TikTok, Instagram, BeReal, or Duolingo. Bring the count you already have.</p>
+        <a class="welcome-action" href="/app/streaks/new?first=true">Add my first streak</a>
+        <a class="welcome-secondary" href="/app">Go to dashboard</a>
+    </main>
+</div>

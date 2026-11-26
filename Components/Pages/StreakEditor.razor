@@ -1,0 +1,163 @@
+@page "/app/streaks/new"
+@page "/app/streaks/{StreakId}/edit"
+@layout AppLayout
+@inject DemoStore Store
+@inject NavigationManager Nav
+
+<PageTitle>@Title · Social Streak</PageTitle>
+<div class="editor-page">
+@if (_missing)
+{
+    <AppHeading Title="Streak unavailable" BackHref="/app/streaks" BackLabel="All streaks" Subtitle="This streak could not be found." />
+}
+else if (_picking)
+{
+    <button type="button" class="app-back editor-back" @onclick="() => _picking = false"><Icon Name="back" /> @Title</button>
+    <AppHeading Title="Choose a platform" Subtitle="Pick the app where you keep this streak." />
+    <div class="app-grid">
+        <div class="editor-platforms">
+            @foreach (var platform in PlatformOrder)
+            {
+                <button type="button" class="app-card editor-platform" @onclick="() => SelectPlatform(platform)">
+                    <PlatformMark Platform="@platform" /><span><strong>@platform</strong>@if (platform == "Instagram") { <small>Track a routine manually</small> }</span><Icon Name="chevron" />
+                </button>
+            }
+        </div>
+        <aside class="app-card app-panel picker-guide screen-desktop">
+            <h2 class="app-card-title">Set up your next streak</h2>
+            <div class="editor-guide"><span class="app-tip-icon"><Icon Name="edit" /></span><span><strong>Name it</strong><small>Use a friend’s name or a short description.</small></span></div>
+            <div class="editor-guide"><span class="app-tip-icon green"><Icon Name="check" /></span><span><strong>Enter your count</strong><small>Start with the number shown in the original app.</small></span></div>
+            <div class="editor-guide"><span class="app-tip-icon blue"><Icon Name="clock" /></span><span><strong>Pick a reset rule</strong><small>Use midnight or 24 hours after each check-in.</small></span></div>
+        </aside>
+    </div>
+}
+else
+{
+    <AppHeading Title="@Title" Subtitle="@(Editing ? "Change how you track this streak." : "Use the count from the original app.")" BackHref="@BackHref" BackLabel="@BackLabel" Class="editor-heading" />
+    <div class="editor-grid">
+        <form class="app-card editor-form" @onsubmit="SaveAsync" @onsubmit:preventDefault novalidate>
+            @if (_saveError is not null || (_invalid && InvalidDraft))
+            {
+                <p class="app-message error" role="alert">@(_saveError ?? "Check the streak details and try again.")</p>
+            }
+            <div class="app-field">
+                <span id="editor-platform-label">Platform</span>
+                <button class="app-control picker-trigger" type="button" aria-labelledby="editor-platform-label editor-platform-choice" aria-invalid="@(_invalid && _platform.Length == 0 ? "true" : "false")" @onclick="() => _picking = true">
+                    @if (_platform.Length > 0) { <PlatformMark Platform="@_platform" Bare="true" /> }
+                    <span id="editor-platform-choice" class="@(_platform.Length == 0 ? "app-muted" : null)">@(_platform.Length > 0 ? _platform : "Choose an app")</span><Icon Name="down" />
+                </button>
+                @if (_invalid && _platform.Length == 0) { <small class="editor-error">Choose a platform.</small> }
+            </div>
+            <label class="app-field">
+                Friend or streak name
+                <input placeholder="e.g. Mika Santos" @bind="_name" @bind:event="oninput" maxlength="80" aria-invalid="@(_invalid && string.IsNullOrWhiteSpace(_name) ? "true" : "false")" />
+                @if (_invalid && string.IsNullOrWhiteSpace(_name)) { <small class="editor-error">Enter a friend or streak name.</small> }
+            </label>
+            <label class="app-field">
+                Current streak count
+                <input type="number" min="0" max="2147483646" placeholder="0" @bind="_countText" @bind:event="oninput" aria-invalid="@(_invalid && !ValidCount ? "true" : "false")" />
+                @if (_invalid && !ValidCount) { <small class="editor-error">Enter a whole number from 0 to 2,147,483,646.</small> }
+            </label>
+            <fieldset class="editor-rules">
+                <legend>Reset rule</legend>
+                <label class="@(_rule == ResetRule.Midnight ? "picked" : null)">
+                    <Icon Name="calendar" /><span><strong>Midnight reset</strong><small>12:00 AM in your time zone</small></span>
+                    <input type="radio" name="reset-rule" value="midnight" checked="@(_rule == ResetRule.Midnight)" @onchange="() => _rule = ResetRule.Midnight" />
+                </label>
+                <label class="@(_rule == ResetRule.Rolling ? "picked" : null)">
+                    <Icon Name="clock" /><span><strong>Rolling 24 hours</strong><small>From your last check-in</small></span>
+                    <input type="radio" name="reset-rule" value="rolling" checked="@(_rule == ResetRule.Rolling)" @onchange="() => _rule = ResetRule.Rolling" />
+                </label>
+            </fieldset>
+            <div class="editor-actions">
+                <button class="app-button block" disabled="@_busy">@(Editing ? "Save changes" : "Add streak")</button>
+                <a class="app-tail" href="@BackHref">Cancel</a>
+            </div>
+        </form>
+        <aside class="app-card app-panel editor-side screen-desktop">
+            <h2 class="app-card-title">Streak preview</h2>
+            <p class="app-small app-muted">@(_platform.Length == 0 ? "Choose a platform to start the preview." : "How this entry will look in your lineup.")</p>
+            <div class="streak-preview">
+                <div><PlatformMark Platform="@_platform" /><span><strong>@(string.IsNullOrWhiteSpace(_name) ? "Your streak" : _name)</strong><small>@(_platform.Length == 0 ? "Platform" : _platform)</small></span></div>
+                <footer><strong>@(ValidCount && _countText.Length > 0 ? $"{_countText} days" : "Current count")</strong><small>@StreakRules.RuleLabel(_rule)</small></footer>
+            </div>
+            <h3>When your clock resets</h3>
+            <div class="editor-guide"><span class="app-tip-icon blue"><Icon Name="calendar" /></span><span><strong>Midnight reset</strong><small>A fresh window starts at 12:00 AM in your time zone.</small></span></div>
+            <div class="editor-guide"><span class="app-tip-icon"><Icon Name="clock" /></span><span><strong>Rolling 24 hours</strong><small>Your next window starts when you tap Done.</small></span></div>
+        </aside>
+    </div>
+}
+</div>
+
+@code {
+    [Parameter] public string? StreakId { get; set; }
+    [SupplyParameterFromQuery] public bool First { get; set; }
+    [SupplyParameterFromQuery] public bool Pick { get; set; }
+    [SupplyParameterFromQuery] public string? Platform { get; set; }
+    private static readonly string[] PlatformOrder = ["Snapchat", "TikTok", "BeReal", "Duolingo", "Instagram"];
+    private string _name = "";
+    private string _platform = "";
+    private string _countText = "";
+    private ResetRule _rule;
+    private string? _saveError;
+    private bool _picking;
+    private bool _invalid;
+    private bool _busy;
+    private bool _missing;
+    private (string? Id, bool First, bool Pick, string? Platform)? _previousParameters;
+    private Streak _draft = new();
+    private bool Editing => StreakId is not null;
+    private string Title => Editing ? "Edit streak" : First ? "Add your first streak" : "Add a streak";
+    private string BackHref => Editing ? $"/app/streaks/{StreakId}" : First ? "/welcome" : "/app/streaks";
+    private string BackLabel => Editing ? "Streak detail" : First ? "Welcome" : "All streaks";
+    private bool ValidCount => int.TryParse(_countText, out var count) && count is >= 0 and < int.MaxValue;
+    private bool InvalidDraft => _platform.Length == 0 || string.IsNullOrWhiteSpace(_name) || !ValidCount;
+
+    protected override void OnParametersSet()
+    {
+        var parameters = (StreakId, First, Pick, Platform);
+        if (_previousParameters == parameters) return;
+        _previousParameters = parameters;
+        _invalid = false;
+        _saveError = null;
+        var existing = Store.State.Streaks.Find(x => x.Id == StreakId);
+        _missing = Editing && existing is null;
+        _draft = existing ?? new();
+        _platform = existing?.Platform ?? "";
+        _name = existing?.Name ?? "";
+        _countText = existing?.Count.ToString() ?? "";
+        _rule = existing?.Rule ?? ResetRule.Midnight;
+        _picking = Pick;
+        if (!Editing && Platform is not null && PlatformOrder.Contains(Platform)) SelectPlatform(Platform);
+    }
+
+    private void SelectPlatform(string platform)
+    {
+        if (_platform.Length == 0) _rule = platform == "Snapchat" ? ResetRule.Rolling : ResetRule.Midnight;
+        _platform = platform;
+        _picking = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+        _invalid = InvalidDraft;
+        _saveError = null;
+        if (_invalid) return;
+
+        _busy = true;
+        try
+        {
+            var draft = _draft with { Platform = _platform, Name = _name, Count = int.Parse(_countText), Rule = _rule };
+            if (await Store.SaveStreakAsync(draft))
+                Nav.NavigateTo(Editing ? $"/app/streaks/{draft.Id}" : $"/app/streaks/{draft.Id}/added");
+            else
+                _saveError = "Couldn’t save this streak. Try again.";
+        }
+        catch (JSException)
+        {
+            _saveError = "Couldn’t save this streak. Try again.";
+        }
+        finally { _busy = false; }
+    }
+}

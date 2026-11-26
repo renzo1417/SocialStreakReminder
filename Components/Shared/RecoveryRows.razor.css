@@ -1,0 +1,9 @@
+.recovery-activity-row { display: flex; align-items: center; gap: 11px; min-height: 65px; border-top: 1px solid var(--line); padding: 8px 0; }
+.recovery-activity-row > span:nth-child(2) { flex: 1; }
+.recovery-activity-row strong { display: block; font-size: 14px; font-weight: 800; }
+.recovery-activity-row:hover strong { text-decoration: underline; }
+.recovery-activity-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.recovery-activity-row ::deep .platform-tile { width: 34px; height: 34px; border-radius: 8px; }
+@media (max-width: 1023px) {
+    .recovery-activity-row { min-height: 58px; gap: 9px; }
+}

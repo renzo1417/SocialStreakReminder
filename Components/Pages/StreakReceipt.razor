@@ -1,0 +1,33 @@
+@page "/app/streaks/{StreakId}/added"
+@page "/app/streaks/{StreakId}/checked-in"
+@layout AppLayout
+@inject DemoStore Store
+@inject NavigationManager Nav
+
+<PageTitle>@Heading · Social Streak</PageTitle>
+<div class="streak-receipt">
+    @if (Store.State.Streaks.All(x => x.Id != StreakId))
+    {
+        <AppHeading Title="Streak unavailable" BackHref="/app/streaks" BackLabel="All streaks" />
+    }
+    else
+    {
+        <AppHeading Title="@Heading" Subtitle="@(Checked ? "Your count and reminder are up to date." : "Your countdown is ready.")" />
+        <section class="app-card app-panel receipt-card">
+            <span class="app-tip-icon green"><Icon Name="check" /></span>
+            <h2>@(Checked ? "You’re done for today" : "Your streak is ready")</h2>
+            <p class="app-muted">@(Checked ? "The next reminder follows your reset rule." : "See your new entry in All streaks.")</p>
+            <div class="reset-note">
+                <strong>Next reset</strong>
+                <p class="app-muted app-small">Based on the reset rule you selected</p>
+            </div>
+            <a href="/app/streaks" class="app-button">View all streaks</a>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public string StreakId { get; set; } = "";
+    private bool Checked => new Uri(Nav.Uri).AbsolutePath.EndsWith("/checked-in", StringComparison.Ordinal);
+    private string Heading => Checked ? "Check-in recorded" : "Streak added";
+}

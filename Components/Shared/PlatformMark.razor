@@ -1,0 +1,17 @@
+<span class="platform-tile @(Bare ? "bare" : "") @(Large ? "large" : "") @Class">
+    @if (StreakRules.Platforms.Contains(Platform))
+    {
+        <img src="@($"/assets/platform-{Platform.ToLowerInvariant()}.svg")" width="24" height="24" alt="" aria-hidden="true" />
+    }
+    else
+    {
+        <Icon Name="plus" />
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Platform { get; set; } = "";
+    [Parameter] public bool Bare { get; set; }
+    [Parameter] public bool Large { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

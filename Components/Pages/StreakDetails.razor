@@ -1,0 +1,92 @@
+@page "/app/streaks/{StreakId}"
+@layout AppLayout
+@inherits LiveAppPage
+@inject NavigationManager Nav
+
+@{
+    var streak = Store.State.Streaks.Find(x => x.Id == StreakId);
+}
+<PageTitle>@(streak?.Name ?? "Streak detail") · Social Streak</PageTitle>
+<a class="app-back" href="/app/streaks"><Icon Name="back" /> All streaks</a>
+@if (streak is null)
+{
+    <AppHeading Title="Streak unavailable" Subtitle="This streak could not be found." />
+}
+else
+{
+    var status = Store.Status(streak);
+    var activity = Store.State.CheckIns.Where(x => x.StreakId == streak.Id).OrderByDescending(x => x.AtUtc).Take(3).ToList();
+    var editHref = $"/app/streaks/{streak.Id}/edit";
+    <header class="detail-header">
+        <PlatformMark Platform="@streak.Platform" Large="true" />
+        <div class="detail-identity"><h1 class="app-title">@streak.Name</h1><p class="app-muted app-small">@streak.Platform</p></div>
+        <a class="app-button secondary" href="@editHref">Edit</a>
+    </header>
+    <div class="details-grid">
+        <section class="detail-countdown @StatusBadge.Css(status)">
+            <StatusBadge Status="status" />
+            <h2>@Store.Countdown(streak)</h2>
+            <p>@streak.Count day streak <span aria-hidden="true"> · </span> @StreakRules.RuleLabel(streak.Rule)</p>
+            @if (status == StreakStatus.Expired)
+            {
+                <a class="app-button" href="@($"/app/freeze/streak/{streak.Id}")">View recovery options</a>
+            }
+            else
+            {
+                <button class="app-button" @onclick="CheckInAsync" disabled="@(_busy || status == StreakStatus.Done)">@(status == StreakStatus.Done ? "Checked in" : "Done")</button>
+            }
+            <img class="detail-flame screen-desktop" src="/assets/flame.svg" alt="" />
+        </section>
+        <section class="app-card app-panel detail-schedule">
+            <h2 class="app-card-title">Schedule and recovery</h2>
+            <a href="@editHref" class="detail-meta"><span class="app-tip-icon"><Icon Name="clock" /></span><span><strong>Reset rule</strong><small>@StreakRules.RuleLabel(streak.Rule)</small></span><Icon Name="chevron" /></a>
+            <a href="@($"/app/freeze/balance/{streak.Id}")" class="detail-meta"><span class="app-tip-icon blue"><Icon Name="snow" /></span><span><strong>Remaining balance</strong><small>@Quantity(streak.Freezes, "freeze") · @Quantity(streak.Restores, "restore") left</small></span><Icon Name="chevron" /></a>
+            <div class="detail-links screen-desktop"><a href="/app/reminders">Edit alert tiers</a><a class="app-link" href="/app/freeze">Open freeze log</a></div>
+        </section>
+        <section class="app-card app-panel detail-history">
+            <h2 class="app-card-title">Recent activity</h2>
+            @if (activity.Count == 0) { <p class="app-small app-muted detail-no-activity">Check in to start your activity history.</p> }
+            @for (var i = 0; i < activity.Count; i++)
+            {
+                var checkIn = activity[i];
+                <div class="history-check @(i > 0 ? "screen-desktop" : "")">
+                    <span class="app-tip-icon @(i == 0 ? "green" : "subtle")"><Icon Name="@(i == 0 ? "check" : "calendar")" /></span>
+                    <strong>@ActivityLabel(checkIn.AtUtc)</strong><span>@checkIn.Count days</span>
+                </div>
+            }
+            <a class="app-link screen-mobile" href="/app/freeze/history">View freeze history</a>
+        </section>
+    </div>
+}
+@if (_error is not null) { <p class="app-message error mt-3" role="alert">@_error</p> }
+
+@code {
+    [Parameter] public string StreakId { get; set; } = "";
+    private string? _error;
+    private bool _busy;
+
+    private static string Quantity(int count, string unit) => $"{count} {unit}{(count == 1 ? "" : "s")}";
+
+    private string ActivityLabel(DateTimeOffset time)
+    {
+        var day = StreakRules.LocalDate(time, Store.State.TimeZoneId);
+        var today = StreakRules.LocalDate(Store.Now, Store.State.TimeZoneId);
+        if (day == today) return "Checked in today";
+        if (day == today.AddDays(-1)) return "Checked in yesterday";
+        return $"Checked in · {day:d MMM}";
+    }
+
+    private async Task CheckInAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (await Store.CheckInAsync(StreakId)) Nav.NavigateTo($"/app/streaks/{StreakId}/checked-in");
+            else _error = "This streak is already checked in or its window has closed.";
+        }
+        catch (JSException) { _error = "Couldn’t save your check-in. Try again."; }
+        finally { _busy = false; }
+    }
+}

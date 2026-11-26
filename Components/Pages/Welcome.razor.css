@@ -1,0 +1,96 @@
+.welcome-shell {
+    min-height: 100svh;
+    padding-bottom: 48px;
+    color: var(--ink, #181a21);
+    background: var(--canvas, #f4f6f9);
+}
+
+.welcome-card {
+    width: min(100% - 48px, 430px);
+    min-height: 627px;
+    margin: 70px auto 0;
+    padding: 15px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 24px;
+    background: var(--surface, #fff);
+    text-align: center;
+}
+
+.welcome-art {
+    position: relative;
+    height: 215px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--ember, #ff9868);
+}
+
+.welcome-grid, .welcome-trail, .welcome-mascot, .welcome-star, .welcome-star-secondary { position: absolute; display: block; }
+.welcome-grid { inset: 0; }
+.welcome-trail { top: 5px; left: 50%; width: 350px; transform: translateX(-50%); }
+.welcome-mascot { top: 37px; left: 50%; width: 150px; transform: translateX(-50%); }
+.welcome-art picture img { width: 100%; height: auto; }
+.welcome-art .welcome-grid img { height: 100%; object-fit: cover; }
+.welcome-star { top: 41px; left: 10.65%; }
+.welcome-star-secondary { top: 138px; right: 6.45%; }
+
+.welcome-card h1 {
+    margin: 27px 0 0;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 40px;
+    letter-spacing: -.9px;
+}
+
+.welcome-card p {
+    max-width: 294px;
+    margin: 20px auto 0;
+    color: var(--muted, #535967);
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.welcome-break-desktop { display: none; }
+
+.welcome-action, .welcome-secondary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-inline: auto;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.welcome-action {
+    width: min(192px, 100%);
+    min-height: 48px;
+    margin-top: 22px;
+    border-radius: 999px;
+    color: white;
+    background: var(--ink, #181a21);
+}
+
+.welcome-action:hover { background: #30333d; }
+.welcome-secondary { width: max-content; margin-top: 28px; color: var(--muted, #535967); }
+.welcome-secondary:hover { text-decoration: underline; }
+.welcome-action:focus-visible, .welcome-secondary:focus-visible { outline: 2px solid #5a4795; outline-offset: 3px; }
+
+@media (min-width: 768px) {
+    .welcome-card { width: 590px; min-height: 729px; }
+    .welcome-art { height: 304px; }
+    .welcome-trail { width: 598px; }
+    .welcome-mascot { top: 46px; width: 220px; }
+    .welcome-star { top: 70px; left: 116px; }
+    .welcome-star-secondary { top: 182px; right: 69px; }
+    .welcome-card h1 { margin-top: 34px; font-size: 48px; line-height: 48px; letter-spacing: -1.6px; }
+    .welcome-card p { max-width: 542px; margin-top: 24px; }
+    .welcome-action { margin-top: 43px; }
+    .welcome-secondary { margin-top: 24px; }
+    .welcome-break-desktop { display: initial; }
+    .welcome-break-mobile { display: none; }
+}
+
+@media (min-width: 1024px) {
+    .welcome-card { margin-top: 45px; }
+}

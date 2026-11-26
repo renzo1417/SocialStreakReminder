@@ -1,0 +1,197 @@
+@inherits LayoutComponentBase
+@layout MainLayout
+@implements IDisposable
+@inject DemoStore Store
+@inject NavigationManager Nav
+
+<a class="skip-link" href="#app-content">Skip to content</a>
+<div class="app-shell @(DeliveryFlow ? "delivery-flow" : "")">
+    <aside class="sidebar" aria-label="Sidebar">
+        <a href="/app" class="app-brand" aria-label="Social Streak home">
+            <span class="brand-tile"><img src="/assets/brand.svg" alt="" /></span>
+            <span>Social Streak</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Main">
+            @foreach (var tab in Tabs)
+            {
+                <a href="@tab.Href" class="@(Active(tab) ? "selected" : null)" aria-current="@(Active(tab) ? "page" : null)">
+                    <Icon Name="@tab.Icon" OnInk="true" />
+                    <span>@tab.Label</span>
+                    @if (Active(tab))
+                    {
+                        <span class="nav-indicator" aria-hidden="true"></span>
+                    }
+                </a>
+            }
+        </nav>
+        <div class="sidebar-foot">
+            <a href="/app/settings/profile" class="account-link">
+                <span class="avatar sidebar-avatar">@Initials</span>
+                <span><strong>@Store.State.ProfileName</strong><small>My account</small></span>
+            </a>
+            <a class="sign-out" href="/app/settings/sign-out" aria-label="Sign out"><Icon Name="logout" OnInk="true" /></a>
+        </div>
+    </aside>
+    <div class="app-workspace">
+        <header class="app-bar">
+            <time class="app-date">@LocalNow.ToString("dddd, d MMMM", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))</time>
+            <a href="/app" class="mobile-brand app-brand" aria-label="Social Streak home">
+                <span class="brand-tile"><img src="/assets/brand.svg" alt="" /></span>
+                <span>Social Streak</span>
+            </a>
+            <div class="app-bar-actions">
+                <a href="/app/alerts" class="bell-link" aria-label="Open alerts"><Icon Name="bell" /></a>
+                <a href="/app/settings/profile" class="avatar top-avatar" aria-label="My account">@Initials</a>
+            </div>
+        </header>
+        <main id="app-content" class="app-content">
+            @if (Store.LoadFailed)
+            {
+                <AppHeading Title="Today" Subtitle="Your streaks will appear when the dashboard reloads." />
+                <section class="app-card app-panel state-panel" role="alert">
+                    <span class="app-tip-icon"><Icon Name="alert" /></span>
+                    <h2 class="app-section-title">Couldn’t load streaks</h2>
+                    <p>Check your connection and try again.</p>
+                    <button class="app-button" @onclick="RetryAsync">Try again</button>
+                </section>
+            }
+            else if (!Store.Ready || !Store.IsSignedIn)
+            {
+                <div class="loading-shell" role="status" aria-label="Loading your streaks">
+                    <AppHeading Title="Today" Subtitle="Loading your streaks…" />
+                    <div class="loading-grid">
+                        <div class="skeleton loading-priority"></div>
+                        <div class="app-card loading-progress">
+                            <span class="skeleton"></span><span class="skeleton"></span>
+                            <div>@for (var i = 0; i < 7; i++) { <span class="skeleton"></span> }</div>
+                        </div>
+                    </div>
+                    <div class="loading-grid loading-rows">
+                        <div class="loading-list">
+                            @for (var i = 0; i < 4; i++)
+                            {
+                                <div class="app-card loading-row">
+                                    <span class="skeleton"></span><span><i class="skeleton"></i><i class="skeleton"></i></span><span class="skeleton"></span>
+                                </div>
+                            }
+                        </div>
+                        <div class="app-card loading-progress loading-reminders">
+                            <span class="skeleton"></span>
+                            @for (var i = 0; i < 2; i++)
+                            {
+                                <div><span class="skeleton"></span><span class="skeleton"></span></div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @Body
+            }
+        </main>
+    </div>
+    <nav class="tab-bar" aria-label="Main">
+        @foreach (var tab in Tabs)
+        {
+            <a href="@tab.Href" class="@(Active(tab) ? "selected" : null)" aria-current="@(Active(tab) ? "page" : null)">
+                <Icon Name="@tab.Icon" />
+                <span>@tab.MobileLabel</span>
+            </a>
+        }
+    </nav>
+</div>
+
+@code {
+    private static readonly AppTab[] Tabs =
+    [
+        new("/app", "Today", "Today", "home"),
+        new("/app/streaks", "All streaks", "Streaks", "grid"),
+        new("/app/alerts", "Alerts", "Alerts", "bell"),
+        new("/app/freeze", "Freeze log", "Freeze log", "snow"),
+        new("/app/settings", "Settings", "Settings", "settings")
+    ];
+    private readonly CancellationTokenSource _stop = new();
+    private Task? _monitor;
+    private bool DeliveryFlow => new Uri(Nav.Uri).AbsolutePath.StartsWith("/app/reminders/delivery", StringComparison.Ordinal);
+    private DateTimeOffset LocalNow => TimeZoneInfo.ConvertTime(Store.Now, StreakRules.Zone(Store.State.TimeZoneId));
+    private string Initials => string.Concat(Store.State.ProfileName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(part => char.ToUpperInvariant(part[0])));
+
+    protected override void OnInitialized()
+    {
+        Store.Changed += StoreChanged;
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Store.InitializeAsync();
+        CheckSession();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RetryAsync()
+    {
+        await Store.InitializeAsync(retry: true);
+        CheckSession();
+    }
+
+    private void CheckSession()
+    {
+        if (Store.Ready && !Store.IsSignedIn && !Store.LoadFailed)
+            Nav.NavigateTo("/auth/sign-in", replace: true);
+        if (Store.IsSignedIn && !Store.LoadFailed)
+            _monitor ??= MonitorAsync(_stop.Token);
+    }
+
+    private bool Active(AppTab tab)
+    {
+        var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/');
+        if (path.StartsWith("/app/reminders", StringComparison.Ordinal))
+            return tab.Href == "/app/alerts";
+        if (tab.Href == "/app") return path == tab.Href;
+        return path == tab.Href || path.StartsWith(tab.Href + "/", StringComparison.Ordinal);
+    }
+
+    private async Task MonitorAsync(CancellationToken token)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(12));
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (!Store.IsSignedIn) return;
+                    try
+                    {
+                        await Store.RefreshAsync();
+                        await Store.DeliverBrowserRemindersAsync();
+                    }
+                    catch (Exception error) when (error is JSException or System.Text.Json.JsonException)
+                    {
+                        Store.Tick();
+                    }
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void StoreChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Store.Changed -= StoreChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+
+    private sealed record AppTab(string Href, string Label, string MobileLabel, string Icon);
+}

@@ -1,0 +1,116 @@
+@page "/app/alerts"
+@layout AppLayout
+@inherits LiveAppPage
+
+<PageTitle>Alerts · Social Streak Reminder</PageTitle>
+
+@{
+    var alerts = Store.Alerts.OrderBy(alert => alert.Remaining).ToList();
+    var actionNow = alerts.Where(alert => alert.Tier is ReminderTier.Urgent or ReminderTier.DueSoon).ToList();
+    var laterToday = alerts.Where(alert => alert.Tier == ReminderTier.Early).ToList();
+    var preferences = Store.State.Preferences;
+}
+
+<header class="alerts-heading flex justify-between gap-4">
+    <div>
+        <h1>Alerts</h1>
+        <p>Your highest priority reminders appear first.</p>
+    </div>
+    @if (alerts.Count > 0)
+    {
+        <a class="alerts-button alerts-preferences" href="/app/reminders">Alert preferences</a>
+    }
+</header>
+
+@if (alerts.Count == 0)
+{
+    <div class="alerts-empty flex flex-col items-center text-center">
+        <span class="empty-symbol"><Icon Name="bell" /></span>
+        <h2>You’re caught up</h2>
+        <p>New reminders will appear here when your streaks are due.</p>
+        <a class="alerts-button" href="/app">Go to Today</a>
+    </div>
+}
+else
+{
+    <div class="alerts-grid">
+        <div class="alerts-list">
+            @if (actionNow.Count > 0)
+            {
+                <section class="alert-group" aria-labelledby="needs-attention">
+                    <h2 id="needs-attention">Needs attention</h2>
+                    @foreach (var alert in actionNow)
+                    {
+                        @AlertRow(alert)
+                    }
+                </section>
+            }
+            @if (laterToday.Count > 0)
+            {
+                <section class="alert-group" aria-labelledby="later-today">
+                    <h2 id="later-today">Later today</h2>
+                    @foreach (var alert in laterToday)
+                    {
+                        @AlertRow(alert)
+                    }
+                </section>
+            }
+        </div>
+
+        <section class="alert-windows" aria-labelledby="reminder-windows">
+            <header class="flex items-center justify-between gap-3">
+                <h2 id="reminder-windows">Reminder windows</h2>
+                <a href="/app/reminders" aria-label="Edit alert tiers"><span class="edit-long">Edit alert tiers</span><span class="edit-short">Edit</span></a>
+            </header>
+            <p>Time before a streak expires</p>
+            <div class="alert-window-grid grid grid-cols-3">
+                <div class="alert-window urgent"><span>@($"Urgent{Off(preferences.UrgentEnabled)}")</span><b>@Duration(preferences.UrgentMinutes)</b></div>
+                <div class="alert-window soon"><span>@($"Due soon{Off(preferences.DueSoonEnabled)}")</span><b>@Duration(preferences.DueSoonMinutes)</b></div>
+                <div class="alert-window early"><span>@($"Early{Off(preferences.EarlyEnabled)}")</span><b>@Duration(preferences.EarlyMinutes)</b></div>
+            </div>
+            @if (!preferences.EarlyEnabled)
+            {
+                <p class="windows-note">Your early tier is currently off.</p>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private RenderFragment AlertRow(ReminderEntry entry) => @<a class="alert-row" href="@($"/app/streaks/{entry.Streak.Id}")" @key="entry.Streak.Id">
+        <PlatformMark Platform="@entry.Streak.Platform" Class="alert-platform" />
+        <span class="alert-name">
+            <b>@entry.Streak.Name</b>
+            <span>@entry.Streak.Platform · @entry.Streak.Count @(entry.Streak.Count == 1 ? "day" : "days")</span>
+        </span>
+        <span class="alert-timing @Tone(entry.Tier)">
+            <StatusBadge Status="@StatusForTier(entry.Tier)" />
+            <span class="alert-countdown">@(StreakRules.Countdown(entry.Remaining)) left</span>
+        </span>
+        <span class="row-next"><Icon Name="chevron" /></span>
+    </a>;
+
+    private static string Tone(ReminderTier tier) => tier switch
+    {
+        ReminderTier.Urgent => "urgent",
+        ReminderTier.DueSoon => "soon",
+        _ => "early"
+    };
+
+    private static StreakStatus StatusForTier(ReminderTier tier) => tier switch
+    {
+        ReminderTier.Urgent => StreakStatus.Urgent,
+        ReminderTier.DueSoon => StreakStatus.DueSoon,
+        _ => StreakStatus.OnTrack
+    };
+
+    private static string Off(bool enabled) => enabled ? "" : " · off";
+
+    private static string Duration(int minutes) => minutes switch
+    {
+        < 60 => $"{minutes} minutes",
+        60 => "1 hour",
+        _ => $"{minutes / 60} hours"
+    };
+
+}

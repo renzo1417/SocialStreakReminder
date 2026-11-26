@@ -1,0 +1,110 @@
+.today-grid { display: grid; grid-template-columns: minmax(0, 732fr) minmax(0, 384fr); gap: 24px 20px; align-items: start; }
+::deep .today-heading { margin-bottom: 11px; }
+::deep .today-heading .app-subtitle { font-size: 16px; margin-top: 11px; }
+.add-today { min-width: 154px; }
+.priority-panel { overflow: hidden; position: relative; isolation: isolate; min-height: 238px; padding: 18px 20px; border-radius: 24px; color: white; background: linear-gradient(135deg, #191b27 8%, #222133 65%, #4f2b32 95%); }
+.priority-art { position: absolute; max-width: none; z-index: -1; pointer-events: none; }
+.priority-art img { display: block; max-width: none; }
+.priority-glow { right: -44px; top: -60px; }
+.priority-orbit { right: -38px; top: 15px; }
+.priority-flame { right: 26px; top: -9px; transform: rotate(-9deg); }
+.priority-spark { right: 27px; top: 23px; }
+.next-byline { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 20px; }
+.next-byline ::deep .platform-tile img { transform: scale(1.55); transform-origin: center; }
+.next-byline ::deep .platform-tile { width: 38px; height: 38px; }
+.next-byline small { display: block; font-size: 12px; color: #e5e6f0; }
+.priority-panel h2 { font-size: 60px; line-height: 1; letter-spacing: -2.7px; font-weight: 850; margin: 20px 0 17px; max-width: 66%; }
+.priority-status { display: flex; align-items: center; gap: 17px; font-size: 14px; font-weight: 700; }
+.priority-status a:hover { text-decoration: underline; }
+.next-done { position: absolute; right: 24px; bottom: 23px; min-width: 139px; }
+.progress-panel { min-height: 238px; padding: 14px 15px 18px; }
+.progress-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 9px 0 6px; line-height: 19px; font-size: 14px; }
+.progress-count { display: block; font-size: 48px; line-height: 1; font-weight: 850; letter-spacing: -1.5px; }
+.progress-ticks { display: flex; flex-wrap: wrap; gap: 6px; align-content: center; padding-right: 16px; }
+.progress-ticks span { width: 31px; height: 9px; border-radius: 1rem; background: var(--subtle); }
+.progress-ticks span.filled { background: var(--ember); }
+.progress-week { border-top: 1px solid var(--line); padding-top: 11px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 7px; }
+.week-grid > div { display: grid; justify-items: start; gap: 4px; text-align: center; }
+.week-grid span { display: grid; place-items: center; width: 34px; height: 31px; border-radius: 8px; background: var(--subtle); color: #d4d8e2; line-height: 1; }
+.week-grid span.used { background: var(--ember-soft); }
+.week-grid span.current { outline: 1px solid var(--ember); outline-offset: -1px; }
+.week-grid small { width: 34px; font-size: 10px; }
+.week-grid ::deep .ui-icon { width: 16px; height: 16px; }
+.today-lineup header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.today-lineup header a { font-size: 14px; font-weight: 750; margin-right: 16px; }
+.today-lineup header a:hover { text-decoration: underline; }
+.today-support { margin-top: 41px; }
+.reminders-recovery { padding: 14px 15px 18px; }
+.recovery-row { display: flex; gap: 12px; min-height: 85px; align-items: center; border-top: 1px solid var(--line); margin-top: 8px; font-size: 14px; }
+.recovery-row > span:nth-child(2) { flex: 1; }
+.recovery-row strong { font-weight: 800; }
+.recovery-row small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.recovery-row:hover strong { text-decoration: underline; }
+.recovery-time { align-self: start; margin-top: 18px; font-size: 12px; color: var(--urgent); }
+.today-receipt { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding: 9px 10px; min-height: 64px; }
+.today-receipt .app-tip-icon { background: white; }
+.today-receipt button { display: block; font-weight: 750; text-align: left; }
+.today-receipt button:hover { text-decoration: underline; }
+.empty-today { min-height: 363px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 24px; margin-top: 40px; padding: 15px; }
+.empty-start { padding: 6px 9px; }
+.empty-start h2 { margin: 14px 0; font-size: 36px; letter-spacing: -1px; line-height: 1.1; font-weight: 800; }
+.empty-start > p { margin-bottom: 25px; max-width: 450px; }
+.empty-start .app-button { min-width: 137px; }
+.empty-today-options { padding: 18px; background: var(--ember-soft); border-radius: 16px; }
+.empty-today-options > p { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.empty-platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.empty-platforms a { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: white; font-weight: 750; font-size: 13px; min-height: 73px; }
+.empty-platforms a:hover { background: var(--canvas); }
+.empty-platforms a ::deep .platform-tile { background: transparent; }
+@media (max-width: 1300px) and (min-width: 1024px) {
+    .progress-ticks { padding: 0; gap: 3px; }
+    .progress-ticks span { width: 18px; }
+    .week-grid span, .week-grid small { width: 25px; }
+    .priority-panel h2 { font-size: 48px; }
+    .priority-flame { right: 1px; transform: rotate(-9deg) scale(.88); }
+}
+@media (max-width: 1023px) {
+    .today-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    ::deep .today-heading { position: relative; margin-bottom: 8px; gap: 0; flex-wrap: nowrap; }
+    ::deep .today-heading .app-subtitle { margin-top: 9px; line-height: 20px; }
+    ::deep .today-heading .app-actions { position: absolute; right: 3px; top: 0; }
+    .add-today { min-width: 55px; min-height: 47px; padding: 0; border-radius: 12px; }
+    .priority-panel { min-height: 178px; padding: 14px 14px 14px 16px; background: linear-gradient(122deg, #191b27 8%, #222133 65%, #4f2b32 95%); }
+    .priority-panel h2 { font-size: 36px; letter-spacing: -1.2px; margin: 19px 0 18px; }
+    .next-byline { gap: 11px; font-size: 12px; line-height: 16px; }
+    .next-byline ::deep .platform-tile { width: 27px; height: 29px; }
+    .next-byline ::deep .platform-tile img { transform: scale(1.2); }
+    .priority-glow { right: 0; top: 0; }
+    .priority-orbit { right: -.5px; }
+    .priority-flame { right: 21px; top: 30.5px; transform: none; }
+    .priority-spark { display: none; }
+    .next-done { right: 15px; bottom: 10px; min-width: 83px; padding: 0 12px; }
+    .progress-panel { position: relative; min-height: 63px; padding: 10px 15px; }
+    .progress-panel h2 { font-size: 14px; line-height: 19px; letter-spacing: -.19px; }
+    .progress-main { margin: 0; font-size: 12px; font-weight: 700; }
+    .progress-ticks { position: absolute; right: 12px; top: 22px; padding-right: 16px; }
+    .progress-ticks span { width: 24px; height: 14px; }
+    .today-lineup { margin-top: 5px; }
+    .today-lineup header { margin-bottom: 9px; }
+    .today-lineup header a { margin-right: 16px; }
+    .reminders-recovery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; margin-top: 0; background: transparent; border: 0; }
+    .today-support { margin-top: 0; }
+    .recovery-row { border: 0; gap: 6px; min-height: 48px; margin-top: 0; background: white; border-radius: 8px; padding: 6px 5px; font-size: 12px; }
+    .recovery-row small { font-size: 10px; line-height: 14px; white-space: nowrap; }
+    .recovery-row > span:nth-child(2) { min-width: 0; }
+    .recovery-row .screen-mobile { display: block !important; }
+    .recovery-row .app-tip-icon { width: 34px; height: 34px; border-radius: 7px; }
+    .recovery-row ::deep .ui-icon { width: 20px; height: 20px; }
+    .empty-today { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+    .empty-start h2 { font-size: 27px; }
+    .empty-platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .empty-platforms a { min-height: 50px; padding: 7px; }
+    .empty-platforms a ::deep .platform-tile { width: 28px; height: 32px; }
+}
+@media(max-width: 350px) {
+    .progress-ticks { right: 8px; padding-right: 0; }
+    .progress-ticks span { width: 19px; }
+    .recovery-row { align-items: start; }
+    .recovery-row small { white-space: normal; }
+}

@@ -1,0 +1,40 @@
+.detail-header { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; }
+.detail-identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.detail-identity p { margin-top: 4px; }
+.detail-header .app-button { min-width: 125px; }
+.details-grid { display: grid; grid-template-columns: minmax(0, 718fr) minmax(0, 398fr); grid-template-areas: "clock schedule" "history schedule"; gap: 28px 20px; align-items: start; }
+.detail-countdown { grid-area: clock; background: var(--status-bg); border-radius: 24px; min-height: 239px; position: relative; overflow: hidden; padding: 17px 16px 19px; }
+.detail-countdown h2 { color: var(--status-fg); font-size: 60px; line-height: 1; letter-spacing: -2px; font-weight: 850; margin-top: 10px; max-width: 77%; }
+.detail-countdown p { font-size: 18px; margin: 9px 0 13px; max-width: 70%; }
+.detail-countdown .app-button { position: relative; z-index: 1; min-width: 115px; }
+.detail-flame { position: absolute; right: 7px; bottom: 19px; transform: rotate(-10deg) scale(.82); transform-origin: 50% 70%; }
+.detail-countdown ::deep .status-badge { justify-content: flex-start; margin-left: 12px; }
+.detail-schedule { grid-area: schedule; min-height: 296px; padding: 12px 14px; }
+.detail-history { grid-area: history; min-height: 294px; padding: 12px 14px; }
+.detail-schedule h2, .detail-history h2 { margin-bottom: 7px; }
+.detail-meta, .history-check { display: flex; align-items: center; gap: 12px; min-height: 79px; padding: 9px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.detail-meta:hover strong { text-decoration: underline; }
+.detail-meta > span:nth-child(2), .history-check strong { flex: 1; }
+.detail-meta small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.detail-links { display: flex; flex-wrap: wrap; gap: 16px 44px; font-size: 14px; margin-top: 20px; font-weight: 750; }
+.detail-links a:hover { text-decoration: underline; }
+.history-check { min-height: 64px; padding: 9px 0; border-bottom: 0; border-top: 1px solid var(--line); }
+.history-check > span:last-child { color: var(--muted); font-size: 12px; }
+.history-check .subtle { background: var(--subtle); }
+.detail-no-activity { padding-top: 12px; }
+.detail-history .app-link { margin-top: 8px; }
+@media(max-width: 1023px) {
+    .detail-header { position: relative; min-height: 83px; align-items: start; margin-bottom: 4px; gap: 10px; padding-bottom: 10px; }
+    .detail-header ::deep .platform-tile { width: 42px; height: 42px; }
+    .detail-header h1 { font-size: 29px; line-height: 36px; }
+    .detail-identity p { margin-top: 0; font-size: 12px; }
+    .detail-header .app-button { position: absolute; bottom: 0; right: 0; min-width: 90px; }
+    .details-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "clock" "schedule" "history"; gap: 12px; }
+    .detail-countdown { min-height: 225px; padding: 16px; }
+    .detail-countdown h2 { font-size: 36px; letter-spacing: -1px; margin-top: 18px; }
+    .detail-countdown p { font-size: 14px; margin: 12px 0 27px; max-width: 100%; }
+    .detail-schedule, .detail-history { min-height: 0; padding: 12px 16px; }
+    .detail-meta { min-height: 65px; }
+    .detail-meta:last-of-type { border-bottom: 0; }
+    .detail-history .app-link { display: inline-flex !important; padding-top: 7px; border-top: 1px solid var(--line); width: 100%; }
+}

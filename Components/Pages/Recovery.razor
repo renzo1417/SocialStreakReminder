@@ -1,0 +1,207 @@
+@page "/app/freeze/event"
+@page "/app/freeze/balance/{StreakId}"
+@page "/app/freeze/streak/{StreakId}"
+@layout AppLayout
+@inherits LiveAppPage
+@inject NavigationManager Nav
+
+@{
+    var selected = Store.State.Streaks.Find(x => x.Id == _selectedId);
+    var activity = Store.RecoveryActivity().Where(x => x.StreakId == _selectedId).ToArray();
+    var historical = activity.FirstOrDefault(x => x.Id == Event);
+    var status = selected is null ? StreakStatus.OnTrack : Store.Status(selected);
+    var expired = historical?.Kind == RecoveryKind.Expired || status == StreakStatus.Expired && historical is null;
+    var frozen = historical?.Kind == RecoveryKind.Freeze || status == StreakStatus.Frozen && historical is null;
+    var remaining = _kind == RecoveryKind.Freeze ? selected?.Freezes ?? 0 : selected?.Restores ?? 0;
+    var unit = _kind == RecoveryKind.Freeze ? "freeze" : "restore";
+    var heading = _choosing ? "Choose a streak" : IsEvent ? "Record an event" : IsBalance ? "Edit remaining balance" : expired ? "Streak expired" : frozen ? "Streak frozen" : "Restore recorded";
+}
+<PageTitle>@heading · Social Streak</PageTitle>
+
+@if (IsEvent && _choosing)
+{
+    <section class="recovery-chooser">
+        <button type="button" class="app-back" @onclick="() => _choosing = false"><Icon Name="back" /> Record event</button>
+        <AppHeading Title="@heading" Subtitle="Pick the streak to update." />
+        @foreach (var streak in Store.Lineup)
+        {
+            <button type="button" class="app-card recovery-streak-choice" @onclick="() => Choose(streak)">
+                <PlatformMark Platform="@streak.Platform" />
+                <span><strong>@streak.Name</strong><small>@streak.Platform</small></span>
+                <Icon Name="chevron" />
+            </button>
+        }
+    </section>
+}
+else if (selected is null)
+{
+    <AppHeading Title="@(IsEvent ? "Record an event" : "Streak unavailable")" BackHref="/app/freeze" BackLabel="Freeze log" />
+    <section class="app-card app-panel recovery-chooser recovery-unavailable">
+        <span class="app-tip-icon blue"><Icon Name="snow" /></span>
+        <h2 class="app-card-title">@(IsEvent ? "Add a streak first" : "This streak could not be found.")</h2>
+        @if (IsEvent) { <a class="app-button" href="/app/streaks/new">Add streak</a> }
+    </section>
+}
+else if (IsEvent)
+{
+    <AppHeading Title="@heading" Subtitle="Log an action you already took in the original app." BackHref="/app/freeze" BackLabel="Freeze log" />
+    <div class="recovery-grid event-grid">
+        <form class="app-card recovery-form event-form" @onsubmit="RecordAsync" @onsubmit:preventDefault>
+            <div class="app-field">
+                <span>Streak</span>
+                <button type="button" class="app-control recovery-input" @onclick="() => _choosing = true" aria-label="@($"Choose a streak, {selected.Name} selected")">
+                    <PlatformMark Platform="@selected.Platform" Bare="true" /><span><strong>@selected.Name</strong><small>@selected.Platform</small></span><Icon Name="down" />
+                </button>
+            </div>
+            <fieldset class="event-choices">
+                <legend>Event type</legend>
+                <label class="@(_kind == RecoveryKind.Freeze ? "selected" : null)">
+                    <input type="radio" name="event-kind" value="freeze" checked="@(_kind == RecoveryKind.Freeze)" @onchange="() => SetKind(RecoveryKind.Freeze)" /><Icon Name="snow" /> Freeze
+                </label>
+                <label class="@(_kind == RecoveryKind.Restore ? "selected" : null)">
+                    <input type="radio" name="event-kind" value="restore" checked="@(_kind == RecoveryKind.Restore)" @onchange="() => SetKind(RecoveryKind.Restore)" /><Icon Name="restart" /> Restore
+                </label>
+            </fieldset>
+            <div class="remaining-note @(remaining == 0 ? "no-balance" : _kind == RecoveryKind.Restore ? "restore" : null)" aria-live="polite">
+                <p>Remaining after this event</p>
+                <strong>@FreezeLog.Quantity(Math.Max(0, remaining - 1), unit) left</strong>
+                @if (remaining == 0) { <p><a class="app-link" href="@($"/app/freeze/balance/{selected.Id}")">Update your balance</a> to record a @unit.</p> }
+            </div>
+            @if (_error is not null) { <p class="app-message error" role="alert">@_error</p> }
+            <button class="app-button block" disabled="@(_busy || remaining == 0)">Record @unit</button>
+            <a class="app-tail" href="/app/freeze">Cancel</a>
+        </form>
+        <aside class="app-card app-panel recovery-balance-preview screen-desktop">
+            <h2 class="app-card-title">Balance before this event</h2>
+            <div class="recovery-identity"><PlatformMark Platform="@selected.Platform" /><span><strong>@selected.Name</strong><small>@selected.Platform</small></span></div>
+            <div class="preview-counts"><div><strong>@selected.Freezes</strong><small>Freezes remaining</small></div><div><strong>@selected.Restores</strong><small>Restores remaining</small></div></div>
+            <p class="app-small app-muted">Use the balance from the original app.</p>
+            <a href="/app/freeze" class="app-link">View freeze log</a>
+        </aside>
+    </div>
+}
+else
+{
+    var subtitle = IsBalance ? "Use the balances shown in the original app." : expired ? "The check-in window has closed." : frozen ? "You logged a freeze for this streak." : "Your recovery activity is up to date.";
+    <AppHeading Title="@heading" Subtitle="@subtitle" BackHref="/app/freeze" BackLabel="Freeze log" />
+    <div class="recovery-grid balance-grid">
+        @if (IsBalance)
+        {
+            <form class="app-card recovery-form" @onsubmit="SaveBalancesAsync" @onsubmit:preventDefault novalidate>
+                <div class="recovery-identity"><PlatformMark Platform="@selected.Platform" /><span><strong>@selected.Name</strong><small>@selected.Platform</small></span></div>
+                <label class="app-field">Freezes remaining <input type="number" inputmode="numeric" min="0" @bind="_freezes" /></label>
+                <label class="app-field">Restores remaining <input type="number" inputmode="numeric" min="0" @bind="_restores" /></label>
+                @if (_error is not null) { <p class="app-message error" role="alert">@_error</p> }
+                <button class="app-button block" disabled="@_busy">Save balance</button>
+                <a class="app-tail" href="/app/freeze">Cancel</a>
+            </form>
+        }
+        else
+        {
+            <section class="app-card recovery-form recovery-state">
+                <div class="recovery-identity"><PlatformMark Platform="@selected.Platform" /><span><strong>@selected.Name</strong><small>@selected.Platform</small></span></div>
+                <div class="remaining-note @(expired ? "no-balance" : "")">
+                    <strong>@(expired ? "Restore if your app offers one." : frozen ? $"{FreezeLog.Quantity(historical is null ? selected.Freezes + 1 : historical.Remaining + 1, "freeze")} available before this event" : $"{FreezeLog.Quantity(historical?.Remaining ?? selected.Restores, "restore")} remaining")</strong>
+                    <p>Update the tracker after taking action in @selected.Platform.</p>
+                </div>
+                @if (expired)
+                {
+                    <a class="app-button block" href="@($"/app/freeze/event?streak={selected.Id}&kind=restore")">Log a restore</a>
+                }
+                else
+                {
+                    <a class="app-button block" href="@($"/app/streaks/{selected.Id}")">View streak</a>
+                }
+                <a class="app-tail" href="/app/freeze">Back to freeze log</a>
+            </section>
+        }
+        <section class="app-card app-panel recovery-history">
+            <h2 class="app-card-title">Activity for this streak</h2>
+            @if (activity.Length == 0) { <p class="app-muted app-small">There are no recorded events for this streak yet.</p> }
+            else { <RecoveryRows Entries="activity.Take(3)" /> }
+            <a class="app-link" href="/app/freeze/history">View all activity</a>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public string? StreakId { get; set; }
+    [SupplyParameterFromQuery(Name = "streak")] public string? RequestedStreak { get; set; }
+    [SupplyParameterFromQuery] public string? Kind { get; set; }
+    [SupplyParameterFromQuery] public bool ChooseStreak { get; set; }
+    [SupplyParameterFromQuery] public string? Event { get; set; }
+    private string _selectedId = "";
+    private string _eventId = Guid.NewGuid().ToString("N");
+    private string _freezes = "";
+    private string _restores = "";
+    private RecoveryKind _kind;
+    private bool _choosing;
+    private bool _busy;
+    private string? _error;
+    private string? _parameterSource;
+    private string Path => new Uri(Nav.Uri).AbsolutePath;
+    private bool IsEvent => Path.EndsWith("/event", StringComparison.Ordinal);
+    private bool IsBalance => Path.StartsWith("/app/freeze/balance/", StringComparison.Ordinal);
+
+    protected override void OnParametersSet()
+    {
+        if (_parameterSource == Nav.Uri) return;
+        _parameterSource = Nav.Uri;
+        _choosing = IsEvent && ChooseStreak;
+        _kind = Kind == "restore" ? RecoveryKind.Restore : RecoveryKind.Freeze;
+        var selected = Store.State.Streaks.Find(x => x.Id == (IsEvent ? RequestedStreak ?? "spanish" : StreakId))
+            ?? (IsEvent ? Store.Lineup.FirstOrDefault() : null);
+        if (selected is not null) Choose(selected, _choosing);
+        else _selectedId = "";
+    }
+
+    private void Choose(Streak streak, bool keepChoosing = false)
+    {
+        _selectedId = streak.Id;
+        _freezes = streak.Freezes.ToString();
+        _restores = streak.Restores.ToString();
+        _choosing = keepChoosing;
+        _error = null;
+        _eventId = Guid.NewGuid().ToString("N");
+    }
+
+    private void SetKind(RecoveryKind kind)
+    {
+        _kind = kind;
+        _error = null;
+        _eventId = Guid.NewGuid().ToString("N");
+    }
+
+    private async Task RecordAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (await Store.RecordAsync(_selectedId, _kind, _eventId)) Nav.NavigateTo($"/app/freeze?recorded={_eventId}");
+            else _error = "There is no remaining balance for this event.";
+        }
+        catch (JSException) { _error = "Couldn’t save your event. Try again."; }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveBalancesAsync()
+    {
+        if (_busy) return;
+        if (!int.TryParse(_freezes, out var freezes) || !int.TryParse(_restores, out var restores) || freezes < 0 || restores < 0)
+        {
+            _error = "Enter a whole number of zero or more for each balance.";
+            return;
+        }
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (await Store.SaveBalancesAsync(_selectedId, freezes, restores)) Nav.NavigateTo("/app/freeze");
+            else _error = "Couldn’t save the balance. Try again.";
+        }
+        catch (JSException) { _error = "Couldn’t save the balance. Try again."; }
+        finally { _busy = false; }
+    }
+}

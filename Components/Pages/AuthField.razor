@@ -1,0 +1,37 @@
+<div class="auth-field">
+    <label for="@Id">@Label</label>
+    <div class="auth-input @(Error is null ? "" : "auth-input--error") @(Type == "password" ? "auth-input--password" : "")">
+        <input id="@Id" type="@InputType" value="@Value" placeholder="@Placeholder"
+               autocomplete="@Autocomplete" maxlength="128" required
+               aria-invalid="@(Error is null ? "false" : "true")" aria-describedby="@(Error is null ? null : $"{Id}-error")"
+               @oninput="SetValue" />
+        @if (Type == "password")
+        {
+            <button class="password-visibility" type="button" @onclick="() => _visible = !_visible"
+                    aria-label="@(_visible ? $"Hide {Label.ToLowerInvariant()}" : $"Show {Label.ToLowerInvariant()}")"
+                    aria-pressed="@(_visible ? "true" : "false")" aria-controls="@Id">
+                <img src="/assets/icon-eye.svg" alt="" width="20" height="20" />
+            </button>
+        }
+    </div>
+    @if (Error is not null)
+    {
+        <p id="@($"{Id}-error")" class="auth-field-error" role="alert">@Error</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Autocomplete { get; set; }
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Error { get; set; }
+
+    private bool _visible;
+    private string InputType => Type == "password" && _visible ? "text" : Type;
+
+    private Task SetValue(ChangeEventArgs args) => ValueChanged.InvokeAsync(args.Value as string ?? "");
+}

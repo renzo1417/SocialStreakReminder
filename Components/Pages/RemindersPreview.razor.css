@@ -1,0 +1,48 @@
+.notification-example {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 112px;
+    padding: 10px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+    color: var(--ink, #181a21);
+}
+
+.notification-logo {
+    inline-size: 32px;
+    block-size: 32px;
+    margin-top: 18px;
+    flex: none;
+}
+
+.notification-logo img {
+    transform: scale(1.333333);
+    transform-origin: top left;
+}
+
+.notification-copy {
+    display: grid;
+    gap: 8px;
+}
+
+.notification-copy span {
+    color: var(--muted, #535967);
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 800;
+}
+
+.notification-copy strong {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.notification-copy small {
+    margin-top: 14px;
+    color: #983224;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+}

@@ -1,0 +1,492 @@
+.settings-heading h1 {
+    margin: 0 0 12px;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.034em;
+}
+
+.settings-heading p,
+.settings-card p {
+    margin: 0;
+    color: var(--muted, #535967);
+}
+
+.settings-heading p {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.settings-heading {
+    margin-bottom: 28px;
+}
+
+.settings-index-heading {
+    margin-bottom: 44px;
+}
+
+.settings-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin-bottom: 16px;
+    color: var(--muted, #535967);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.settings-back:hover {
+    text-decoration: underline;
+}
+
+.signout-back,
+.settings-mobile-copy {
+    display: none;
+}
+
+.settings-back ::deep img {
+    inline-size: 18px;
+    block-size: 18px;
+}
+
+.settings-grid {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+}
+
+.settings-overview-grid {
+    grid-template-columns: minmax(0, 665fr) minmax(0, 451fr);
+}
+
+.settings-detail-grid {
+    grid-template-columns: minmax(0, 710fr) minmax(0, 406fr);
+}
+
+.settings-card {
+    min-width: 0;
+    padding: 14px 15px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 16px;
+    background: var(--surface, #fff);
+}
+
+.account-card,
+.preferences-card {
+    min-height: 337px;
+}
+
+.settings-card h2,
+.account-identity h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: -.02em;
+}
+
+.preferences-card > p,
+.timezone-preview > p,
+.account-identity p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.account-identity {
+    min-height: 105px;
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--canvas, #f4f6f9);
+    overflow-wrap: anywhere;
+}
+
+.settings-avatar,
+.settings-symbol,
+.settings-row-next,
+.zone-check {
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.settings-avatar {
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.account-avatar {
+    inline-size: 56px;
+    block-size: 56px;
+    border: 1px solid var(--line, #dcdfe8);
+    background: #fff0e7;
+}
+
+.small-avatar {
+    inline-size: 48px;
+    block-size: 48px;
+    background: #efedfb;
+    font-size: 12px;
+}
+
+.account-actions {
+    margin-top: 13px;
+}
+
+.preference-links {
+    margin-top: 23px;
+    border-top: 1px solid var(--line, #dcdfe8);
+}
+
+.settings-row {
+    gap: 13px;
+    min-height: 72px;
+    padding: 8px 3px;
+    color: var(--ink, #181a21);
+}
+
+.settings-row + .settings-row {
+    border-top: 1px solid var(--line, #dcdfe8);
+}
+
+.settings-row:hover strong {
+    text-decoration: underline;
+}
+
+.settings-symbol {
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 12px;
+}
+
+.violet { background: #efedfb; }
+.peach { background: #fff0e7; }
+.ember { background: #ffebe2; }
+.blue { background: #e9f4ff; }
+
+.settings-row-copy {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.settings-row-copy small {
+    color: var(--muted, #535967);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.settings-row-next {
+    margin-left: auto;
+}
+
+.settings-row-next ::deep img {
+    inline-size: 16px;
+    block-size: 16px;
+}
+
+.profile-card {
+    min-height: 360px;
+    padding: 16px 17px 20px;
+}
+
+.profile-identity {
+    gap: 14px;
+}
+
+.profile-fields {
+    margin-top: 21px;
+}
+
+.profile-fields label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.profile-fields label:not(:first-child) {
+    margin-top: 16px;
+}
+
+.profile-fields input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+    color: var(--ink, #181a21);
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.profile-error {
+    margin-top: 12px;
+    color: #983224;
+    font-size: 14px;
+}
+
+.settings-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 25px;
+    border: 1px solid var(--ink, #181a21);
+    border-radius: 999px;
+    background: var(--ink, #181a21);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+.settings-button:disabled {
+    opacity: .66;
+    cursor: default;
+}
+
+.save-profile {
+    min-width: 136px;
+    margin-top: 32px;
+}
+
+.save-zone {
+    min-width: 147px;
+    margin-top: 28px;
+}
+
+.zone-list {
+    min-height: 421px;
+    padding: 16px;
+}
+
+.zone-list h2,
+.signout-card h2 {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -.01em;
+}
+
+.zone-choices {
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.zone-choice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 20px 6px 9px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 8px;
+    background: var(--canvas, #f4f6f9);
+    color: var(--ink, #181a21);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.zone-choice:hover {
+    border-color: #b5bbca;
+}
+
+.zone-choice.is-selected {
+    background: #fff0e7;
+}
+
+.zone-choice small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted, #535967);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.timezone-preview {
+    min-height: 323px;
+}
+
+.timezone-illustration {
+    min-height: 142px;
+    margin-top: 17px;
+    padding: 13px 12px;
+    border-radius: 12px;
+    background: #14161e;
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.timezone-illustration small {
+    display: block;
+    margin-top: 2px;
+    color: #bfc5d4;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.timezone-clock {
+    margin-top: 21px;
+}
+
+.timezone-clock strong {
+    font-size: 36px;
+    line-height: 40px;
+    letter-spacing: -.03em;
+}
+
+.timezone-clock small {
+    padding-right: 12px;
+    white-space: nowrap;
+}
+
+.timezone-preview .timezone-footnote {
+    margin-top: 20px;
+}
+
+.signout-page {
+    max-width: 710px;
+    margin: 40px auto 0;
+}
+
+.signout-card {
+    min-height: 180px;
+    padding: 19px 16px 22px;
+}
+
+.signout-actions {
+    gap: 9px;
+    margin-top: 45px;
+}
+
+.danger-button {
+    min-width: 125px;
+    border-color: #983224;
+    background: #983224;
+}
+
+.settings-secondary {
+    min-width: 121px;
+    border-color: var(--line, #dcdfe8);
+    background: var(--surface, #fff);
+    color: var(--ink, #181a21);
+}
+
+@media (max-width: 1023px) {
+    .settings-heading h1 {
+        margin-bottom: 10px;
+        font-size: 36px;
+        line-height: 40px;
+    }
+
+    .settings-heading {
+        margin-bottom: 32px;
+    }
+
+    .settings-index-heading {
+        margin-bottom: 17px;
+    }
+
+    .settings-back {
+        min-height: 28px;
+        margin-bottom: 12px;
+        padding-block: 3px;
+    }
+
+    .signout-back {
+        display: inline-flex;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .settings-card {
+        padding-inline: 16px;
+    }
+
+    .account-card {
+        min-height: 234px;
+        padding-bottom: 4px;
+    }
+
+    .account-identity {
+        min-height: 78px;
+        margin-top: 6px;
+        padding: 10px 12px;
+    }
+
+    .account-avatar {
+        inline-size: 49px;
+        block-size: 49px;
+    }
+
+    .account-actions {
+        margin-top: 4px;
+    }
+
+    .account-actions .settings-row {
+        min-height: 49px;
+        padding-block: 4px;
+    }
+
+    .account-actions .settings-row + .settings-row {
+        min-height: 46px;
+    }
+
+    .account-actions .settings-row:last-child .settings-symbol {
+        background: transparent;
+    }
+
+    .preferences-card {
+        min-height: 270px;
+    }
+
+    .settings-mobile-copy {
+        display: inline;
+    }
+
+    .preference-links {
+        margin-top: 13px;
+    }
+
+    .preference-links .settings-row {
+        min-height: 61px;
+    }
+
+    .settings-desktop-copy,
+    .preferences-card > p,
+    .desktop-panel,
+    .timezone-preview {
+        display: none;
+    }
+
+    .profile-card {
+        padding: 16px 17px 20px;
+    }
+
+    .profile-fields {
+        margin-top: 24px;
+    }
+
+    .profile-fields label:not(:first-child) {
+        margin-top: 17px;
+    }
+
+    .signout-page {
+        margin-block-start: 0;
+    }
+}

@@ -1,0 +1,26 @@
+@if (BackHref is not null)
+{
+    <a class="app-back" href="@BackHref"><Icon Name="back" /> @BackLabel</a>
+}
+<header class="app-heading @Class">
+    <div>
+        <h1>@Title</h1>
+        @if (Subtitle is not null)
+        {
+            <p class="app-subtitle">@Subtitle</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="app-actions">@Actions</div>
+    }
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? BackHref { get; set; }
+    [Parameter] public string? BackLabel { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

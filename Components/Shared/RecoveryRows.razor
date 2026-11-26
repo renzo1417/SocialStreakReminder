@@ -1,0 +1,28 @@
+@foreach (var entry in Entries)
+{
+    var streak = Store.State.Streaks.Find(x => x.Id == entry.StreakId);
+    if (streak is null) continue;
+    <a class="recovery-activity-row" href="@($"/app/freeze/streak/{streak.Id}?event={Uri.EscapeDataString(entry.Id)}")" @key="entry.Id">
+        <PlatformMark Platform="@streak.Platform" />
+        <span><strong>@Title(entry.Kind)</strong><small>@streak.Name · @DateLabel(entry.AtUtc)</small></span>
+        <span class="screen-desktop"><Icon Name="chevron" /></span>
+    </a>
+}
+
+@code {
+    [Inject] private DemoStore Store { get; set; } = default!;
+    [Parameter, EditorRequired] public IEnumerable<RecoveryEvent> Entries { get; set; } = [];
+
+    public static string Title(RecoveryKind kind) => kind switch
+    {
+        RecoveryKind.Freeze => "Freeze recorded",
+        RecoveryKind.Restore => "Restore recorded",
+        _ => "Streak expired"
+    };
+
+    private string DateLabel(DateTimeOffset timestamp)
+    {
+        var date = StreakRules.LocalDate(timestamp, Store.State.TimeZoneId);
+        return date == StreakRules.LocalDate(Store.Now, Store.State.TimeZoneId) ? "Today" : date.ToString("d MMM");
+    }
+}

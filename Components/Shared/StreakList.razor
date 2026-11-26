@@ -1,0 +1,36 @@
+<div class="streak-list app-card @(CheckIn.HasDelegate ? "with-check-in" : "")">
+    <div class="streak-columns grid-line" aria-hidden="true">
+        <span>Streak</span><span>Count</span><span>Countdown</span><span>Status</span><span></span>
+    </div>
+    @foreach (var streak in Rows)
+    {
+        var status = Store.Status(streak);
+        <div class="streak-row grid-line" @key="streak.Id">
+            <a class="streak-name" href="@($"/app/streaks/{streak.Id}")">
+                <PlatformMark Platform="@streak.Platform" />
+                <span><strong>@streak.Name</strong><small>@streak.Platform<span class="screen-mobile"> · @streak.Count days</span></small></span>
+            </a>
+            <span class="streak-count">@streak.Count days</span>
+            <span class="streak-clock status-text @StatusBadge.Css(status)">@Store.Countdown(streak)</span>
+            <StatusBadge Status="status" />
+            @if (CheckIn.HasDelegate && (status is StreakStatus.Urgent or StreakStatus.DueSoon or StreakStatus.OnTrack))
+            {
+                <button class="app-button secondary row-action" type="button" aria-label="@($"Check in {streak.Name}")" @onclick="() => CheckIn.InvokeAsync(streak.Id)">Done</button>
+            }
+            else if (CheckIn.HasDelegate && status == StreakStatus.Done)
+            {
+                <span class="row-action checked-label">Checked in</span>
+            }
+            else
+            {
+                <a class="row-action row-arrow" href="@($"/app/streaks/{streak.Id}")" aria-label="@($"View {streak.Name}")"><Icon Name="chevron" /></a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private DemoStore Store { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<Streak> Rows { get; set; } = [];
+    [Parameter] public EventCallback<string> CheckIn { get; set; }
+}

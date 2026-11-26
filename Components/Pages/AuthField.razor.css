@@ -1,0 +1,53 @@
+.auth-field {
+    display: grid;
+    gap: 8px;
+}
+
+.auth-field label {
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 20px;
+}
+
+.auth-input { position: relative; }
+
+.auth-input input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--line, #dcdfe8);
+    border-radius: 12px;
+    color: var(--ink, #181a21);
+    background: var(--surface, #fff);
+    font: inherit;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.auth-input input::placeholder { color: var(--muted, #535967); opacity: 1; }
+.auth-input input:focus-visible { outline: 2px solid #5a4795; outline-offset: 1px; }
+.auth-input--password input { padding-right: 53px; }
+.auth-input--error input { border-color: #ad3a29; }
+
+.auth-field-error {
+    margin: 0;
+    color: #983224;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.password-visibility {
+    position: absolute;
+    inset: 4px 6px 4px auto;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.password-visibility[aria-pressed="true"] { background: #efedfb; }
+.password-visibility:focus-visible { outline: 2px solid #5a4795; outline-offset: -2px; }

@@ -1,0 +1,40 @@
+.auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 26px 32px 0 24px;
+}
+
+.auth-header--welcome { padding-top: 22px; padding-right: 35px; }
+
+.auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--ink, #181a21);
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 24px;
+    text-decoration: none;
+}
+
+.auth-home {
+    color: var(--muted, #535967);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.auth-home:hover { text-decoration: underline; }
+.auth-home:focus-visible, .auth-brand:focus-visible { outline: 2px solid #5a4795; outline-offset: 3px; }
+
+.brand-completion, .home-desktop { display: none; }
+
+@media (min-width: 1024px) {
+    .auth-header { padding: 8px 52px 0 17px; }
+    .auth-header--welcome { padding: 32px 56px 0 38px; }
+    .brand-completion, .home-desktop { display: inline; }
+    .home-mobile { display: none; }
+}

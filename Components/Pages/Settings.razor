@@ -1,0 +1,241 @@
+@page "/app/settings"
+@page "/app/settings/{Section}"
+@layout AppLayout
+@using System.ComponentModel.DataAnnotations
+@using SocialStreakReminder.Data
+@inject DemoStore Store
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading · Social Streak Reminder</PageTitle>
+
+<div class="settings-page @(Section == "sign-out" ? "signout-page" : "")">
+    @if (Section is not null)
+    {
+        <a class="settings-back @(Section == "sign-out" ? "signout-back" : "")" href="/app/settings"><Icon Name="back" /> Settings</a>
+    }
+    <header class="settings-heading @(Section is null ? "settings-index-heading" : "")">
+        <h1>@Heading</h1>
+        <p>@Subheading</p>
+    </header>
+
+    @switch (Section)
+    {
+        case "profile":
+            <div class="settings-grid settings-detail-grid">
+                <form class="settings-card profile-card" @onsubmit="SaveProfile" @onsubmit:preventDefault>
+                    <div class="profile-identity flex items-center gap-3.5">
+                        <span class="settings-avatar small-avatar">@Initials(Store.State.ProfileName)</span>
+                        <h2>@Store.State.ProfileName</h2>
+                    </div>
+                    <div class="profile-fields flex flex-col">
+                        <label for="profile-name">Name</label>
+                        <input id="profile-name" autocomplete="name" required maxlength="64" @bind="name" />
+                        <label for="profile-email">Email address</label>
+                        <input id="profile-email" type="email" autocomplete="email" required maxlength="254" @bind="email" />
+                    </div>
+                    @if (profileError is not null)
+                    {
+                        <p class="profile-error" role="alert">@profileError</p>
+                    }
+                    <button class="settings-button save-profile" type="submit" disabled="@saving">Save profile</button>
+                </form>
+                @PreferencePanel(true)
+            </div>
+            break;
+        case "time-zone":
+            <div class="settings-grid settings-detail-grid">
+                <section class="settings-card zone-list" aria-labelledby="timezone-label">
+                    <h2 id="timezone-label">Select your time zone</h2>
+                    <div class="zone-choices flex flex-col">
+                        @foreach (var option in StreakRules.TimeZones)
+                        {
+                            var selected = zoneId == option;
+                            <button class="zone-choice @(selected ? "is-selected" : "")" type="button"
+                                    aria-pressed="@selected.ToString().ToLowerInvariant()" @onclick="() => zoneId = option">
+                                <span>@option<small>@Offset(option)</small></span>
+                                @if (selected)
+                                {
+                                    <span class="zone-check"><Icon Name="check" /></span>
+                                }
+                            </button>
+                        }
+                    </div>
+                    <button class="settings-button save-zone" type="button" @onclick="SaveTimeZone" disabled="@saving">Save time zone</button>
+                </section>
+                <aside class="settings-card timezone-preview">
+                    <h2>Midnight reset preview</h2>
+                    <p>Based on the selected time zone.</p>
+                    <div class="timezone-illustration">
+                        <div class="flex items-center gap-3">
+                            <span class="settings-symbol peach"><Icon Name="clock" /></span>
+                            <div><b>@zoneId</b><small>@Offset(zoneId)</small></div>
+                        </div>
+                        <div class="timezone-clock flex items-end justify-between gap-3">
+                            <strong>12:00 AM</strong><small>New window</small>
+                        </div>
+                    </div>
+                    <p class="timezone-footnote">This clock applies to streaks that use midnight reset. Rolling windows still start when you check in.</p>
+                </aside>
+            </div>
+            break;
+        case "sign-out":
+            <section class="settings-card signout-card">
+                <h2>End this session on this device.</h2>
+                <div class="signout-actions flex flex-wrap">
+                    <button class="settings-button danger-button" type="button" @onclick="SignOut" disabled="@saving">Sign out</button>
+                    <a class="settings-button settings-secondary" href="/app/settings">Cancel</a>
+                </div>
+            </section>
+            break;
+        default:
+            <div class="settings-grid settings-overview-grid">
+                <section class="settings-card account-card">
+                    <h2>Account</h2>
+                    <div class="account-identity flex items-center gap-4">
+                        <span class="settings-avatar account-avatar">@Initials(Store.State.ProfileName)</span>
+                        <div>
+                            <h3>@Store.State.ProfileName</h3>
+                            <p>@Store.State.Email</p>
+                        </div>
+                    </div>
+                    <div class="account-actions">
+                        @SettingsRow("/app/settings/profile", "edit", "violet", "Edit profile", "Change your name or email address.", "Name and email")
+                        @SettingsRow("/app/settings/sign-out", "logout", "ember", "Sign out", "End this session on this device.", "")
+                    </div>
+                </section>
+                @PreferencePanel(false)
+            </div>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public string? Section { get; set; }
+
+    private string name = "";
+    private string email = "";
+    private string zoneId = "Asia/Manila";
+    private string? profileError;
+    private bool saving;
+
+    private string Heading => Section switch
+    {
+        "profile" => "Profile",
+        "time-zone" => "Time zone",
+        "sign-out" => "Sign out?",
+        _ => "Settings"
+    };
+
+    private string Subheading => Section switch
+    {
+        "profile" => "Manage your account information.",
+        "time-zone" => "Use this time zone for midnight resets.",
+        "sign-out" => "You can sign back in to see your streaks.",
+        _ => "Manage your account and reminders."
+    };
+
+    protected override void OnParametersSet()
+    {
+        name = Store.State.ProfileName;
+        email = Store.State.Email;
+        zoneId = Store.State.TimeZoneId;
+        profileError = null;
+    }
+
+    private RenderFragment PreferencePanel(bool desktopOnly) => @<section class="settings-card preferences-card @(desktopOnly ? "desktop-panel" : "")">
+        <h2>Streak preferences</h2>
+        <p>Manage how your deadlines and reminders work.</p>
+        <div class="preference-links">
+            @SettingsRow("/app/settings/time-zone", "clock", "blue", "Time zone", $"{Store.State.TimeZoneId} · {Offset(Store.State.TimeZoneId)}")
+            @SettingsRow("/app/reminders", "bell", "peach", "Reminder preferences", "Choose when each tier alerts you.")
+            @SettingsRow("/app/reminders/delivery", "settings", "violet", "Notification delivery", "Manage browser notifications.")
+        </div>
+    </section>;
+
+    private static RenderFragment SettingsRow(string href, string icon, string tone, string label, string description, string? mobileDescription = null) =>
+        @<a class="settings-row flex items-center" href="@href">
+            <span class="settings-symbol @tone"><Icon Name="@icon" /></span>
+            <span class="settings-row-copy">
+                <strong>@label</strong>
+                @if (mobileDescription is null)
+                {
+                    <small>@description</small>
+                }
+                else
+                {
+                    <small class="settings-desktop-copy">@description</small>
+                    @if (mobileDescription.Length > 0)
+                    {
+                        <small class="settings-mobile-copy">@mobileDescription</small>
+                    }
+                }
+            </span>
+            <span class="settings-row-next"><Icon Name="chevron" /></span>
+        </a>;
+
+    private async Task SaveProfile()
+    {
+        if (saving) return;
+        var cleanName = name.Trim();
+        var cleanEmail = email.Trim();
+        if (cleanName.Length == 0 || !new EmailAddressAttribute().IsValid(cleanEmail))
+        {
+            profileError = "Enter your name and a valid email address.";
+            return;
+        }
+        saving = true;
+        try
+        {
+            await Store.SaveProfileAsync(cleanName, cleanEmail);
+            Navigation.NavigateTo("/app/settings");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SaveTimeZone()
+    {
+        if (saving) return;
+        saving = true;
+        try
+        {
+            await Store.SaveTimeZoneAsync(zoneId);
+            Navigation.NavigateTo("/app/settings");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SignOut()
+    {
+        if (saving) return;
+        saving = true;
+        try
+        {
+            await Store.SignOutAsync();
+            Navigation.NavigateTo("/auth/sign-in");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private string Offset(string zone)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var info))
+        {
+            return "UTC+00:00";
+        }
+
+        var offset = info.GetUtcOffset(Store.Now);
+        return $"UTC{(offset < TimeSpan.Zero ? "-" : "+")}{offset.Duration():hh\\:mm}";
+    }
+
+    private static string Initials(string fullName) =>
+        string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0])));
+}

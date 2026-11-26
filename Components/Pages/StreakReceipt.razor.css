@@ -1,0 +1,15 @@
+.streak-receipt { width: min(720px, 100%); margin-inline: auto; }
+.streak-receipt ::deep .app-heading { margin-bottom: 36px; }
+.receipt-card { min-height: 374px; padding: 20px 18px; }
+.receipt-card > .app-tip-icon { width: 54px; height: 54px; }
+.receipt-card h2 { margin: 17px 0 10px; font-size: 36px; font-weight: 850; letter-spacing: -1px; line-height: 40px; }
+.receipt-card > p { font-size: 16px; }
+.reset-note { border-top: 1px solid var(--line); padding-top: 19px; margin: 34px 0 25px; font-size: 14px; }
+.reset-note p { margin-top: 8px; }
+.receipt-card .app-button { min-width: 166px; }
+@media(max-width: 1023px) {
+    .streak-receipt ::deep .app-heading { margin-bottom: 18px; }
+    .receipt-card { min-height: 0; }
+    .receipt-card h2 { font-size: 27px; line-height: 34px; }
+    .receipt-card .app-button { width: 100%; }
+}

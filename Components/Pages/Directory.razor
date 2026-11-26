@@ -1,0 +1,123 @@
+@page "/app/streaks"
+@layout AppLayout
+@inherits LiveAppPage
+
+<PageTitle>All streaks · Social Streak</PageTitle>
+
+<div class="directory-view">
+<AppHeading Title="All streaks" Subtitle="Search by friend or app and see every streak in one place." Class="directory-heading">
+    <Actions><a class="app-button add-directory" href="/app/streaks/new">Add streak</a></Actions>
+</AppHeading>
+
+<div class="directory-controls">
+    <label class="directory-search">
+        <Icon Name="search" />
+        <span class="sr-only">Search by name or app</span>
+        <input class="app-control" type="search" placeholder="Search by name or app" @bind="_query" @bind:event="oninput" />
+    </label>
+    <label class="directory-sort">
+        <span class="sr-only">Sort streaks</span>
+        <select class="app-button secondary" @bind="_sort">
+            <option value="urgency">Sort by urgency</option>
+            <option value="count">Sort by count</option>
+            <option value="name">Sort by name</option>
+        </select>
+    </label>
+</div>
+<div class="directory-tabs" aria-label="Filter by platform">
+    <button class="app-button @(_platform is null ? "" : "secondary")" aria-pressed="@(_platform is null)" @onclick="ClearFilter">All apps</button>
+    @foreach (var platform in StreakRules.Platforms.OrderBy(x => x switch { "Snapchat" => 0, "TikTok" => 1, "BeReal" => 2, "Duolingo" => 3, _ => 4 }))
+    {
+        <button class="app-button @(_platform == platform ? "" : "secondary")" aria-pressed="@(_platform == platform)" @onclick="() => ApplyFilter(platform)">@platform</button>
+    }
+</div>
+
+@{
+    var matches = Matches();
+    var next = matches.Where(x => Store.Status(x) is StreakStatus.Urgent or StreakStatus.DueSoon or StreakStatus.OnTrack).MinBy(x => x.DeadlineUtc);
+    var attention = matches.Count(x => Store.Status(x) is StreakStatus.Urgent or StreakStatus.DueSoon);
+    var countLabel = matches.Count == 1 ? "1 streak" : $"{matches.Count} streaks";
+}
+<p class="directory-count" aria-live="polite">@countLabel</p>
+<div class="app-grid directory-grid">
+    @if (matches.Count > 0)
+    {
+        <StreakList Rows="matches" />
+    }
+    else
+    {
+        <section class="app-card app-panel directory-empty">
+            <h2 class="app-card-title">@(Store.State.Streaks.Count == 0 ? "No streaks yet" : "No matching streaks")</h2>
+            <p class="app-muted">@(Store.State.Streaks.Count == 0 ? "Add one to start tracking." : "Try another name or clear your filter.")</p>
+            @if (Store.State.Streaks.Count > 0) { <button class="app-button secondary" @onclick="ClearFilter">Clear filter</button> }
+        </section>
+    }
+    <aside class="app-card app-panel directory-summary screen-desktop @(_platform is not null || _query.Length > 0 ? "is-filtered" : null)">
+        <h2 class="app-card-title">@(_platform ?? "At a glance")</h2>
+        <p class="app-muted app-small">@(_platform is null ? $"{attention} {(attention == 1 ? "streak needs" : "streaks need")} attention" : $"{countLabel} on {_platform}")</p>
+        @if (next is not null)
+        {
+            <a class="directory-next" href="@($"/app/streaks/{next.Id}")">
+                <span>Next deadline</span>
+                <PlatformMark Platform="@next.Platform" Bare="true" />
+                <strong>@next.Name</strong>
+                <strong class="status-text @StatusBadge.Css(Store.Status(next))">@Store.Countdown(next)</strong>
+            </a>
+        }
+        @if (_platform is not null || _query.Length > 0)
+        {
+            <button class="clear-directory" @onclick="ClearFilter">Clear filter</button>
+        }
+        else
+        {
+            <div class="directory-platforms">
+                <h3>Tracked by app</h3>
+                @foreach (var group in matches.GroupBy(x => x.Platform))
+                {
+                    <button @onclick="() => ApplyFilter(group.Key)"><PlatformMark Platform="@group.Key" Bare="true" /> <span>@group.Key</span> @group.Count()</button>
+                }
+            </div>
+        }
+    </aside>
+</div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "platform")] public string? PlatformFilter { get; set; }
+    private string? _platform;
+    private string _query = "";
+    private string _sort = "urgency";
+
+    protected override void OnParametersSet()
+    {
+        if (StreakRules.Platforms.Contains(PlatformFilter))
+            ApplyFilter(PlatformFilter!);
+    }
+
+    private void ApplyFilter(string platform)
+    {
+        _platform = platform;
+        _query = platform;
+    }
+
+    private void ClearFilter()
+    {
+        _platform = null;
+        _query = "";
+    }
+
+    private IReadOnlyList<Streak> Matches()
+    {
+        var query = _query.Trim();
+        var rows = Store.Lineup.Where(x =>
+            (_platform is null || x.Platform == _platform) &&
+            (x.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || x.Platform.Contains(query, StringComparison.OrdinalIgnoreCase)));
+
+        return _sort switch
+        {
+            "count" => rows.OrderByDescending(x => x.Count).ToArray(),
+            "name" => rows.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToArray(),
+            _ => rows.ToArray()
+        };
+    }
+}

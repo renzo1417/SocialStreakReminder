@@ -1,0 +1,16 @@
+<img class="ui-icon @Class" src="@Source" alt="" aria-hidden="true" width="24" height="24" />
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public bool OnInk { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string Source
+    {
+        get
+        {
+            var name = Name == "arrow" ? "right" : Name;
+            return $"/assets/icon-{(OnInk ? "on-ink-" : "")}{name}.svg";
+        }
+    }
+}

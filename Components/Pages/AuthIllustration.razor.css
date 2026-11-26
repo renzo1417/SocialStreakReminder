@@ -1,0 +1,54 @@
+.auth-illustration { display: none; }
+
+@media (min-width: 1024px) {
+    .auth-illustration {
+        display: grid;
+        place-items: center;
+        min-height: max(620px, 100svh - 48px);
+        overflow: hidden;
+        border-radius: 24px;
+        background: linear-gradient(104.77deg, #191b27 7.83%, #222133 65.22%, #4f2b32 94.78%);
+    }
+
+    .illustration-stage {
+        position: relative;
+        width: min(100%, 698px);
+        aspect-ratio: 698 / 852;
+        container-type: inline-size;
+    }
+
+    .reflected-light, .orbit-trail, .large-spark, .small-spark, .auth-mascot, .week-card,
+    .illustration-title, .illustration-caption { position: absolute; }
+
+    .reflected-light { top: 10.029cqw; left: 12.034cqw; width: 76.934cqw; height: auto; }
+    .orbit-trail { top: 21.060cqw; left: -3.725cqw; width: 106.017cqw; max-width: none; height: auto; }
+    .large-spark { top: 21.777cqw; left: 20.057cqw; width: 4.441cqw; height: auto; }
+    .small-spark { top: 36.676cqw; left: 74.498cqw; width: 2.579cqw; height: auto; }
+    .auth-mascot { top: 17.917cqw; left: 23.352cqw; width: 45.845cqw; height: auto; transform: rotate(9deg); }
+
+    .week-card {
+        top: 57.196cqw;
+        left: 12.049cqw;
+        width: 73.926cqw;
+        height: 19.484cqw;
+        padding: 2.006cqw 3.152cqw 0;
+        border-radius: 2.292cqw;
+        color: var(--ink, #181a21);
+        background: var(--surface, #fff);
+        box-shadow: 0 2.006cqw 2.507cqw rgb(31 43 69 / 30%);
+        transform: rotate(5deg);
+    }
+
+    .week-title, .week-caption, .illustration-title, .illustration-caption { margin: 0; }
+    .week-title { font-size: 2.292cqw; font-weight: 650; line-height: 3.438cqw; }
+    .week-caption { margin-top: .86cqw; font-size: 1.719cqw; font-weight: 600; line-height: 2.292cqw; color: var(--muted, #535967); }
+    .week-days { display: flex; gap: 2.722cqw; margin-top: 1.719cqw; }
+    .week-day { display: grid; width: 7.02cqw; gap: .716cqw; text-align: center; color: var(--muted, #535967); font-size: 1.433cqw; font-weight: 700; line-height: 2.006cqw; }
+    .week-done { display: grid; place-items: center; height: 4.728cqw; border-radius: 1.146cqw; background: #fff0e7; }
+    .week-off { width: 7.02cqw; height: auto; }
+    .week-done img { width: 2.722cqw; height: auto; }
+
+    .illustration-title, .illustration-caption { text-align: center; width: 100%; }
+    .illustration-title { top: 85.96cqw; color: white; font-size: 6.877cqw; font-weight: 700; line-height: 1; letter-spacing: -.229cqw; }
+    .illustration-caption { top: 95.702cqw; color: #bfc5d4; font-size: 2.865cqw; line-height: 4.011cqw; }
+}
