@@ -7,7 +7,7 @@
 <PageTitle>@Title | Social Streak Reminder</PageTitle>
 
 <div class="auth-shell">
-    <main class="auth-main">
+    <main class="auth-main @(Current is Screen.SignIn or Screen.SignUp ? "auth-main--account" : "")">
         <AuthHeader />
         <section class="auth-content @(StatusIcon is null ? "" : "auth-content--status")" aria-labelledby="auth-title">
             @if (StatusIcon is not null)

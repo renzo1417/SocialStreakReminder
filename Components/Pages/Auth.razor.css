@@ -141,3 +141,38 @@
 @media (min-width: 1250px) {
     .auth-content h1 { width: 520px; }
 }
+
+.auth-main--account {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 100svh;
+}
+
+.auth-main--account .auth-content {
+    width: min(100% - 48px, 424px);
+    margin: auto;
+    padding-block: clamp(32px, 5svh, 56px);
+    text-align: center;
+    transform: none;
+}
+
+.auth-main--account h1 {
+    width: auto;
+    font-size: clamp(34px, 3.2vw, 44px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.auth-main--account h1:focus { outline: none; }
+.auth-main--account .auth-description { margin-top: 12px; }
+.auth-main--account .auth-form { margin-top: 30px; text-align: left; }
+.auth-main--account .auth-forgot { margin-right: 0; }
+.auth-main--account .auth-links { justify-content: center; }
+.auth-main--account .auth-note { margin-top: 16px; }
+
+@media (min-width: 1024px) {
+    .auth-main--account { min-height: 0; }
+}
