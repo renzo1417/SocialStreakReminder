@@ -3,6 +3,7 @@
 @using SocialStreakReminder.Data
 @inject StreakStore Store
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <PageTitle>@Title | Social Streak Reminder</PageTitle>
 
@@ -78,6 +79,13 @@
                     </form>
                     <p class="auth-links"><a href="/auth/sign-in">Back to sign in</a></p>
                     break;
+                case Screen.Callback:
+                    @if (_formError is not null)
+                    {
+                        <p class="auth-form-error auth-status-error" role="alert">@_formError</p>
+                        <div class="auth-status-action"><a class="auth-action" href="/auth/sign-in">Back to sign in</a></div>
+                    }
+                    break;
                 case Screen.Verify:
                 case Screen.Resent:
                     @if (_formError is not null)
@@ -109,6 +117,10 @@
                     <div class="auth-status-action"><a class="auth-action" href="/auth/sign-in">Sign in</a></div>
                     break;
                 case Screen.Expired:
+                    @if (_formError is not null)
+                    {
+                        <p class="auth-form-error auth-status-error" role="alert">@_formError</p>
+                    }
                     <div class="auth-status-action"><a class="auth-action" href="/auth/forgot">Request a new link</a></div>
                     <p class="auth-links"><a href="/auth/sign-in">Back to sign in</a></p>
                     break;
@@ -122,7 +134,7 @@
 </div>
 
 @code {
-    private enum Screen { SignIn, SignUp, Verify, Resent, Forgot, ResetSent, Reset, PasswordUpdated, Expired, Unknown }
+    private enum Screen { SignIn, SignUp, Verify, Resent, Forgot, ResetSent, Reset, PasswordUpdated, Expired, Callback, Unknown }
 
     [Parameter] public string View { get; set; } = "";
     [SupplyParameterFromQuery(Name = "resent")] public bool Resent { get; set; }
@@ -138,8 +150,13 @@
     private string? _formError;
     private string? _lastView;
     private bool _busy;
+    private bool _hashChecked;
 
     private string? ActiveResetToken => !string.IsNullOrWhiteSpace(Code) ? Code : Token;
+
+    private bool CheckingLink =>
+        !_hashChecked &&
+        (View == "callback" || (View == "reset" && string.IsNullOrWhiteSpace(ActiveResetToken) && !Store.HasRecoveryToken));
 
     private Screen Current => View switch
     {
@@ -148,7 +165,9 @@
         "verify" => Resent ? Screen.Resent : Screen.Verify,
         "forgot" => Screen.Forgot,
         "reset-sent" => Screen.ResetSent,
-        "reset" => !string.IsNullOrWhiteSpace(ActiveResetToken) ? Screen.Reset : Screen.Expired,
+        "callback" => Screen.Callback,
+        "reset" when CheckingLink => Screen.Callback,
+        "reset" => (!string.IsNullOrWhiteSpace(ActiveResetToken) || Store.HasRecoveryToken) ? Screen.Reset : Screen.Expired,
         "password-updated" => Screen.PasswordUpdated,
         _ => Screen.Unknown
     };
@@ -164,6 +183,7 @@
         Screen.Reset => "Set a new password",
         Screen.PasswordUpdated => "Password updated",
         Screen.Expired => "This link has expired",
+        Screen.Callback => _formError is null ? "Signing you in" : "Verification failed",
         _ => "Page not found"
     };
 
@@ -184,12 +204,14 @@
         Screen.Reset => "Use 8 or more characters for your new password.",
         Screen.PasswordUpdated => "Sign in with your new password to get back to your streaks.",
         Screen.Expired => "Request a fresh password reset link to continue.",
+        Screen.Callback => _formError is null ? "Completing your account verification…" : "Try signing in or requesting a new link.",
         _ => "Use the sign-in page to get back to your streaks."
     };
 
     private string? StatusIcon => Current switch
     {
         Screen.Verify or Screen.Resent or Screen.ResetSent => "mail",
+        Screen.Callback => _formError is null ? "mail" : "alert",
         Screen.PasswordUpdated => "check",
         Screen.Expired => "alert",
         _ => null
@@ -210,6 +232,59 @@
         _error = null;
         _errorField = null;
         _formError = null;
+        _hashChecked = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (View is not ("callback" or "reset") || _hashChecked)
+        {
+            return;
+        }
+
+        _hashChecked = true;
+        try
+        {
+            var hash = await Js.InvokeAsync<AuthHashResult?>("streaks.auth.readHash");
+            if (hash is not null)
+            {
+                if (!string.IsNullOrWhiteSpace(hash.Error))
+                {
+                    _formError = hash.Error;
+                }
+                else if (!string.IsNullOrWhiteSpace(hash.AccessToken))
+                {
+                    if (string.Equals(hash.Type, "recovery", StringComparison.OrdinalIgnoreCase) || View == "reset")
+                    {
+                        Store.SetRecoveryToken(hash.AccessToken);
+                        if (View == "callback")
+                        {
+                            Navigation.NavigateTo("/auth/reset", replace: true);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        var result = await Store.CompleteSessionAsync(hash.AccessToken, hash.RefreshToken, hash.ExpiresIn);
+                        if (result.Succeeded)
+                        {
+                            Navigation.NavigateTo(Store.State.Streaks.Count == 0 ? "/welcome" : "/app", replace: true);
+                            return;
+                        }
+                        _formError = result.Error ?? "Could not complete account verification.";
+                    }
+                }
+            }
+            else if (View == "callback" && string.IsNullOrWhiteSpace(_formError))
+            {
+                _formError = "This verification link is invalid or has already been used.";
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+
+        await InvokeAsync(StateHasChanged);
     }
 
     private string? ErrorFor(string field) => _errorField == field ? _error : null;
@@ -301,7 +376,7 @@
                     Navigation.NavigateTo("/auth/reset-sent");
                     break;
                 case Screen.Reset:
-                    var update = await Store.UpdatePasswordAsync(ActiveResetToken!, _password);
+                    var update = await Store.UpdatePasswordAsync(ActiveResetToken ?? "", _password);
                     if (!update.Succeeded)
                     {
                         _formError = update.Error ?? "Could not update your password.";
@@ -349,4 +424,11 @@
             _busy = false;
         }
     }
+
+    private sealed record AuthHashResult(
+        string? AccessToken,
+        string? RefreshToken,
+        int ExpiresIn,
+        string? Type,
+        string? Error);
 }
