@@ -5,7 +5,7 @@
 @layout AppLayout
 @using System.Globalization
 @using SocialStreakReminder.Data
-@inject DemoStore Store
+@inject StreakStore Store
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
 
@@ -52,6 +52,10 @@
                     </span>
                     <h2>@DeliveryCardHeading</h2>
                     <p>@DeliveryCardDescription</p>
+                    @if (saveError is not null)
+                    {
+                        <p class="app-message error mt-3" role="alert">@saveError</p>
+                    }
                     <div class="delivery-actions flex flex-col items-start">
                         @if (DeliveryIsBlocked)
                         {
@@ -72,7 +76,7 @@
                     <h2>@(DeliveryIsBlocked ? "While notifications are off" : "What a notification looks like")</h2>
                     <p>@(DeliveryIsBlocked ? "You can still see upcoming reminders in Alerts." : "This is an example of a reminder outside the tab.")</p>
                     <div class="delivery-example">
-                        <RemindersPreview Minutes="@draft.UrgentMinutes" />
+                        <RemindersPreview Minutes="@draft.UrgentMinutes" Streak="Store.Lineup.FirstOrDefault()" />
                     </div>
                     @if (DeliveryIsBlocked)
                     {
@@ -166,6 +170,10 @@ else
                 </section>
             }
             <button class="reminder-button save-preferences" type="button" @onclick="SavePreferences" disabled="@saving">Save preferences</button>
+            @if (saveError is not null)
+            {
+                <p class="app-message error mt-3" role="alert">@saveError</p>
+            }
             @if (saved)
             {
                 <div class="preference-success flex items-start gap-3" role="status">
@@ -178,7 +186,7 @@ else
             <h2>Reminder preview</h2>
             <p>Example for a streak that resets at midnight.</p>
             <div class="inline-notification-preview">
-                <RemindersPreview Minutes="@draft.UrgentMinutes" />
+                <RemindersPreview Minutes="@draft.UrgentMinutes" Streak="Store.Lineup.FirstOrDefault()" />
             </div>
             <div class="preference-delivery">
                 <strong>Delivery</strong>
@@ -204,6 +212,7 @@ else
     private bool saved;
     private bool saving;
     private bool requesting;
+    private string? saveError;
 
     private bool IsDelivery => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("app/reminders/delivery", StringComparison.OrdinalIgnoreCase);
     private bool DeliveryIsBlocked => DeliveryStep is "blocked" or "unsupported" or "declined";
@@ -268,6 +277,7 @@ else
             _ => draft with { EarlyEnabled = !draft.EarlyEnabled }
         };
         saved = false;
+        saveError = null;
     }
 
     private void ChooseTiming(string key, int minutes)
@@ -279,6 +289,7 @@ else
             _ => draft with { EarlyMinutes = minutes }
         };
         saved = false;
+        saveError = null;
         Navigation.NavigateTo("/app/reminders");
     }
 
@@ -286,10 +297,13 @@ else
     {
         if (saving) return;
         saving = true;
+        saveError = null;
+        saved = false;
         try
         {
-            await Store.SavePreferencesAsync(draft with { BrowserNotificationsEnabled = Store.State.Preferences.BrowserNotificationsEnabled });
-            saved = true;
+            var result = await Store.SavePreferencesAsync(draft with { BrowserNotificationsEnabled = Store.State.Preferences.BrowserNotificationsEnabled });
+            if (result.Succeeded) saved = true;
+            else saveError = result.Error ?? "Couldn’t save preferences. Try again.";
         }
         finally
         {
@@ -301,10 +315,16 @@ else
     {
         if (requesting) return;
         requesting = true;
+        saveError = null;
         try
         {
             var permission = await Js.InvokeAsync<string>("streaks.notifications.request");
-            await SetBrowserNotifications(permission == "granted");
+            var result = await SetBrowserNotifications(permission == "granted");
+            if (permission == "granted" && !result.Succeeded)
+            {
+                saveError = result.Error ?? "Couldn’t save notification preference. Try again.";
+                return;
+            }
             var destination = permission switch
             {
                 "granted" => "enabled",
@@ -326,6 +346,7 @@ else
 
     private async Task BlockNotifications()
     {
+        saveError = null;
         await SetBrowserNotifications(false);
         Navigation.NavigateTo("/app/reminders/delivery/blocked");
     }
@@ -334,9 +355,15 @@ else
     {
         if (requesting) return;
         requesting = true;
+        saveError = null;
         try
         {
-            await SetBrowserNotifications(false);
+            var result = await SetBrowserNotifications(false);
+            if (!result.Succeeded)
+            {
+                saveError = result.Error ?? "Couldn’t turn off notifications. Try again.";
+                return;
+            }
             Navigation.NavigateTo("/app/reminders/delivery");
         }
         finally
@@ -345,7 +372,7 @@ else
         }
     }
 
-    private Task SetBrowserNotifications(bool enabled) =>
+    private Task<OperationResult> SetBrowserNotifications(bool enabled) =>
         Store.SavePreferencesAsync(Store.State.Preferences with { BrowserNotificationsEnabled = enabled });
 
     private static string FormatLead(int minutes) => RemindersPreview.FormatLead(minutes);

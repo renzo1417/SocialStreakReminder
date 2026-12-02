@@ -3,7 +3,7 @@
 @layout AppLayout
 @using System.ComponentModel.DataAnnotations
 @using SocialStreakReminder.Data
-@inject DemoStore Store
+@inject StreakStore Store
 @inject NavigationManager Navigation
 
 <PageTitle>@Heading · Social Streak Reminder</PageTitle>
@@ -25,7 +25,7 @@
                 <form class="settings-card profile-card" @onsubmit="SaveProfile" @onsubmit:preventDefault>
                     <div class="profile-identity flex items-center gap-3.5">
                         <span class="settings-avatar small-avatar">@Initials(Store.State.ProfileName)</span>
-                        <h2>@Store.State.ProfileName</h2>
+                        <h2>@DisplayName</h2>
                     </div>
                     <div class="profile-fields flex flex-col">
                         <label for="profile-name">Name</label>
@@ -60,6 +60,10 @@
                             </button>
                         }
                     </div>
+                    @if (zoneError is not null)
+                    {
+                        <p class="profile-error" role="alert">@zoneError</p>
+                    }
                     <button class="settings-button save-zone" type="button" @onclick="SaveTimeZone" disabled="@saving">Save time zone</button>
                 </section>
                 <aside class="settings-card timezone-preview">
@@ -94,7 +98,7 @@
                     <div class="account-identity flex items-center gap-4">
                         <span class="settings-avatar account-avatar">@Initials(Store.State.ProfileName)</span>
                         <div>
-                            <h3>@Store.State.ProfileName</h3>
+                            <h3>@DisplayName</h3>
                             <p>@Store.State.Email</p>
                         </div>
                     </div>
@@ -114,9 +118,12 @@
 
     private string name = "";
     private string email = "";
-    private string zoneId = "Asia/Manila";
+    private string zoneId = "UTC";
     private string? profileError;
+    private string? zoneError;
     private bool saving;
+
+    private string DisplayName => string.IsNullOrWhiteSpace(Store.State.ProfileName) ? Store.State.Email : Store.State.ProfileName;
 
     private string Heading => Section switch
     {
@@ -140,6 +147,7 @@
         email = Store.State.Email;
         zoneId = Store.State.TimeZoneId;
         profileError = null;
+        zoneError = null;
     }
 
     private RenderFragment PreferencePanel(bool desktopOnly) => @<section class="settings-card preferences-card @(desktopOnly ? "desktop-panel" : "")">
@@ -183,11 +191,13 @@
             profileError = "Enter your name and a valid email address.";
             return;
         }
+        profileError = null;
         saving = true;
         try
         {
-            await Store.SaveProfileAsync(cleanName, cleanEmail);
-            Navigation.NavigateTo("/app/settings");
+            var result = await Store.SaveProfileAsync(cleanName, cleanEmail);
+            if (result.Succeeded) Navigation.NavigateTo("/app/settings");
+            else profileError = result.Error ?? "Couldn’t save your profile. Try again.";
         }
         finally
         {
@@ -198,11 +208,13 @@
     private async Task SaveTimeZone()
     {
         if (saving) return;
+        zoneError = null;
         saving = true;
         try
         {
-            await Store.SaveTimeZoneAsync(zoneId);
-            Navigation.NavigateTo("/app/settings");
+            var result = await Store.SaveTimeZoneAsync(zoneId);
+            if (result.Succeeded) Navigation.NavigateTo("/app/settings");
+            else zoneError = result.Error ?? "Couldn’t save your time zone. Try again.";
         }
         finally
         {
@@ -236,6 +248,11 @@
         return $"UTC{(offset < TimeSpan.Zero ? "-" : "+")}{offset.Duration():hh\\:mm}";
     }
 
-    private static string Initials(string fullName) =>
-        string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0])));
+    private string Initials(string fullName)
+    {
+        var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0])));
+        if (initials.Length > 0) return initials;
+        var trimmedEmail = Store.State.Email.Trim();
+        return trimmedEmail.Length > 0 ? char.ToUpperInvariant(trimmedEmail[0]).ToString() : "?";
+    }
 }

@@ -10,7 +10,7 @@
 }
 
 @code {
-    [Inject] private DemoStore Store { get; set; } = default!;
+    [Inject] private StreakStore Store { get; set; } = default!;
     [Parameter, EditorRequired] public IEnumerable<RecoveryEvent> Entries { get; set; } = [];
 
     public static string Title(RecoveryKind kind) => kind switch

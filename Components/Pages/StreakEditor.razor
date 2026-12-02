@@ -1,7 +1,7 @@
 @page "/app/streaks/new"
 @page "/app/streaks/{StreakId}/edit"
 @layout AppLayout
-@inject DemoStore Store
+@inject StreakStore Store
 @inject NavigationManager Nav
 
 <PageTitle>@Title · Social Streak</PageTitle>
@@ -50,7 +50,7 @@ else
             </div>
             <label class="app-field">
                 Friend or streak name
-                <input placeholder="e.g. Mika Santos" @bind="_name" @bind:event="oninput" maxlength="80" aria-invalid="@(_invalid && string.IsNullOrWhiteSpace(_name) ? "true" : "false")" />
+                <input placeholder="e.g. Daily check-in or friend's name" @bind="_name" @bind:event="oninput" maxlength="80" aria-invalid="@(_invalid && string.IsNullOrWhiteSpace(_name) ? "true" : "false")" />
                 @if (_invalid && string.IsNullOrWhiteSpace(_name)) { <small class="editor-error">Enter a friend or streak name.</small> }
             </label>
             <label class="app-field">
@@ -149,12 +149,13 @@ else
         try
         {
             var draft = _draft with { Platform = _platform, Name = _name, Count = int.Parse(_countText), Rule = _rule };
-            if (await Store.SaveStreakAsync(draft))
+            var result = await Store.SaveStreakAsync(draft);
+            if (result.Succeeded)
                 Nav.NavigateTo(Editing ? $"/app/streaks/{draft.Id}" : $"/app/streaks/{draft.Id}/added");
             else
-                _saveError = "Couldn’t save this streak. Try again.";
+                _saveError = result.Error ?? "Couldn’t save this streak. Try again.";
         }
-        catch (JSException)
+        catch (Exception)
         {
             _saveError = "Couldn’t save this streak. Try again.";
         }

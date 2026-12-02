@@ -1,16 +1,21 @@
 <div class="notification-example">
     <span class="notification-logo">
-        <img src="/assets/notification-tiktok.svg" alt="" width="24" height="24" />
+        <img src="@LogoSrc" alt="" width="24" height="24" />
     </span>
     <div class="notification-copy">
         <span>Social Streak</span>
-        <strong>Jules’s streak ends at midnight</strong>
+        <strong>@Headline</strong>
         <small>Urgent · @FormatLead(Minutes)</small>
     </div>
 </div>
 
 @code {
     [Parameter] public int Minutes { get; set; }
+    [Parameter] public Streak? Streak { get; set; }
+
+    private bool HasValidPlatform => Streak is not null && StreakRules.Platforms.Contains(Streak.Platform);
+    private string LogoSrc => HasValidPlatform ? $"/assets/platform-{Streak!.Platform.ToLowerInvariant()}.svg" : "/assets/brand.svg";
+    private string Headline => Streak is not null ? $"{Streak.Name} ends at midnight" : "Your streak ends at midnight";
 
     internal static string FormatLead(int minutes) => minutes switch
     {

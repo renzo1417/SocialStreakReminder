@@ -15,7 +15,7 @@
     var attention = lineup.Count(x => Store.Status(x) is StreakStatus.Urgent or StreakStatus.DueSoon);
     var checkedStreak = lineup.FirstOrDefault(x => x.Id == Checked);
     var confirmed = checkedStreak is not null && Store.Status(checkedStreak) == StreakStatus.Done &&
-        Store.State.CheckIns.Any(x => x.StreakId == checkedStreak.Id && x.AtUtc == checkedStreak.LastCheckInUtc && x.Before is not null);
+        Store.State.CheckIns.Any(x => x.StreakId == checkedStreak.Id && x.AtUtc == checkedStreak.LastCheckInUtc && x.CanUndo);
     var titleNote = total == 0 ? "Your next check-in will show up here." :
         confirmed ? $"{checkedStreak!.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()} is checked in for today." :
         attention == 0 ? "You’re all set for now." : $"{attention} {(attention == 1 ? "streak needs" : "streaks need")} your attention.";
@@ -121,7 +121,7 @@ else
             </a>
             <a class="recovery-row" href="/app/freeze">
                 <span class="app-tip-icon blue"><Icon Name="snow" /></span>
-                <span><strong class="screen-desktop">Freeze and restore</strong><strong class="screen-mobile">Freezes and restores</strong><small class="screen-desktop">@(recovery is null ? "View the freeze log" : $"{recovery.Name} · {recovery.Freezes} freezes, {recovery.Restores} restore")</small><small class="screen-mobile">View my balances</small></span>
+                <span><strong class="screen-desktop">Freeze and restore</strong><strong class="screen-mobile">Freezes and restores</strong><small class="screen-desktop">@(recovery is null ? "View the freeze log" : $"{recovery.Name} · {FreezeLog.Quantity(recovery.Freezes, "freeze")}, {FreezeLog.Quantity(recovery.Restores, "restore")}")</small><small class="screen-mobile">View my balances</small></span>
                 <span class="screen-desktop"><Icon Name="chevron" /></span>
             </a>
             <a class="app-link screen-desktop" href="/app/freeze/history">View freeze history</a>
@@ -157,10 +157,11 @@ else
         _error = null;
         try
         {
-            if (await Store.CheckInAsync(id)) Nav.NavigateTo($"/app?checked={id}", replace: true);
-            else _error = "This streak is already checked in or its window has closed.";
+            var result = await Store.CheckInAsync(id);
+            if (result.Succeeded) Nav.NavigateTo($"/app?checked={id}", replace: true);
+            else _error = result.Error ?? "This streak is already checked in or its window has closed.";
         }
-        catch (JSException)
+        catch (Exception)
         {
             _error = "Couldn’t save your check-in. Try again.";
         }
@@ -176,10 +177,11 @@ else
         _busy = true;
         try
         {
-            if (await Store.UndoCheckInAsync(id)) Nav.NavigateTo("/app", replace: true);
-            else _error = "This check-in can’t be undone because the streak has changed.";
+            var result = await Store.UndoCheckInAsync(id);
+            if (result.Succeeded) Nav.NavigateTo("/app", replace: true);
+            else _error = result.Error ?? "This check-in can’t be undone because the streak has changed.";
         }
-        catch (JSException) { _error = "Couldn’t undo your check-in. Try again."; }
+        catch (Exception) { _error = "Couldn’t undo your check-in. Try again."; }
         finally { _busy = false; }
     }
 }

@@ -1,7 +1,7 @@
 @page "/auth/{View}"
 @using System.ComponentModel.DataAnnotations
 @using SocialStreakReminder.Data
-@inject DemoStore Store
+@inject StreakStore Store
 @inject NavigationManager Navigation
 
 <PageTitle>@Title | Social Streak Reminder</PageTitle>
@@ -23,16 +23,19 @@
             {
                 case Screen.SignUp:
                     <form class="auth-form" @key="Current" @onsubmit="SubmitAsync" @onsubmit:preventDefault novalidate>
-                        <AuthField Id="auth-name" Label="Name" Placeholder="Mika Santos" Autocomplete="name"
+                        <AuthField Id="auth-name" Label="Name" Placeholder="Your name" Autocomplete="name"
                                    @bind-Value="_name" Error="@ErrorFor(nameof(_name))" />
                         <AuthField Id="auth-email" Label="Email address" Type="email" Placeholder="you@example.com"
                                    Autocomplete="email" @bind-Value="_email" Error="@ErrorFor(nameof(_email))" />
                         <AuthField Id="auth-password" Label="Password" Type="password" Placeholder="At least 8 characters"
                                    Autocomplete="new-password" @bind-Value="_password" Error="@ErrorFor(nameof(_password))" />
-                        <button class="auth-action" type="submit">Create my account</button>
+                        @if (_formError is not null)
+                        {
+                            <p class="auth-form-error" role="alert">@_formError</p>
+                        }
+                        <button class="auth-action" type="submit" disabled="@_busy">Create my account</button>
                     </form>
                     <p class="auth-links"><span>Already have an account?</span><a href="/auth/sign-in">Sign in</a></p>
-                    <p class="auth-note">Use a sample email to try account verification.</p>
                     break;
                 case Screen.SignIn:
                     <form class="auth-form" @key="Current" @onsubmit="SubmitAsync" @onsubmit:preventDefault novalidate>
@@ -41,7 +44,11 @@
                         <AuthField Id="auth-password" Label="Password" Type="password" Placeholder="Enter your password"
                                    Autocomplete="current-password" @bind-Value="_password" Error="@ErrorFor(nameof(_password))" />
                         <div class="auth-forgot"><a href="/auth/forgot">Forgot password?</a></div>
-                        <button class="auth-action" type="submit" disabled="@_busy">@(_error is null ? "Sign in" : "Try again")</button>
+                        @if (_formError is not null)
+                        {
+                            <p class="auth-form-error" role="alert">@_formError</p>
+                        }
+                        <button class="auth-action" type="submit" disabled="@_busy">@(_error is null && _formError is null ? "Sign in" : "Try again")</button>
                     </form>
                     <p class="auth-links"><span>New here?</span><a href="/auth/sign-up">Create an account</a></p>
                     break;
@@ -49,7 +56,11 @@
                     <form class="auth-form" @key="Current" @onsubmit="SubmitAsync" @onsubmit:preventDefault novalidate>
                         <AuthField Id="auth-email" Label="Email address" Type="email" Placeholder="you@example.com"
                                    Autocomplete="email" @bind-Value="_email" Error="@ErrorFor(nameof(_email))" />
-                        <button class="auth-action" type="submit">Send reset link</button>
+                        @if (_formError is not null)
+                        {
+                            <p class="auth-form-error" role="alert">@_formError</p>
+                        }
+                        <button class="auth-action" type="submit" disabled="@_busy">Send reset link</button>
                     </form>
                     <p class="auth-links"><a href="/auth/sign-in">Back to sign in</a></p>
                     break;
@@ -59,14 +70,22 @@
                                    Autocomplete="new-password" @bind-Value="_password" Error="@ErrorFor(nameof(_password))" />
                         <AuthField Id="auth-confirm" Label="Confirm password" Type="password" Placeholder="Reenter your new password"
                                    Autocomplete="new-password" @bind-Value="_confirm" Error="@ErrorFor(nameof(_confirm))" />
-                        <button class="auth-action" type="submit">Update password</button>
+                        @if (_formError is not null)
+                        {
+                            <p class="auth-form-error" role="alert">@_formError</p>
+                        }
+                        <button class="auth-action" type="submit" disabled="@_busy">Update password</button>
                     </form>
                     <p class="auth-links"><a href="/auth/sign-in">Back to sign in</a></p>
                     break;
                 case Screen.Verify:
                 case Screen.Resent:
+                    @if (_formError is not null)
+                    {
+                        <p class="auth-form-error auth-status-error" role="alert">@_formError</p>
+                    }
                     <div class="auth-status-action">
-                        <button class="auth-action" type="button" @onclick="FinishVerificationAsync" disabled="@_busy">Continue after verifying</button>
+                        <a class="auth-action" href="/auth/sign-in">Back to sign in</a>
                     </div>
                     @if (Current == Screen.Resent)
                     {
@@ -74,7 +93,10 @@
                     }
                     else
                     {
-                        <p class="auth-links"><span>Email missing?</span><a href="/auth/verify?resent=true">Resend verification</a></p>
+                        <p class="auth-links">
+                            <span>Email missing?</span>
+                            <button type="button" class="auth-link-button" @onclick="ResendVerificationAsync" disabled="@_busy">Resend verification</button>
+                        </p>
                     }
                     break;
                 case Screen.ResetSent:
@@ -82,7 +104,6 @@
                         <a class="auth-action" href="/auth/sign-in">Back to sign in</a>
                     </div>
                     <p class="auth-links"><span>Need another link?</span><a href="/auth/forgot">Send a new link</a></p>
-                    <p class="auth-links auth-links--extra"><a href="@ResetHref">Open reset link</a></p>
                     break;
                 case Screen.PasswordUpdated:
                     <div class="auth-status-action"><a class="auth-action" href="/auth/sign-in">Sign in</a></div>
@@ -101,14 +122,12 @@
 </div>
 
 @code {
-    private const string SampleEmail = "mika@example.com";
-    private const string SamplePassword = "StreakDemo123!";
-
     private enum Screen { SignIn, SignUp, Verify, Resent, Forgot, ResetSent, Reset, PasswordUpdated, Expired, Unknown }
 
     [Parameter] public string View { get; set; } = "";
     [SupplyParameterFromQuery(Name = "resent")] public bool Resent { get; set; }
-    [SupplyParameterFromQuery(Name = "link")] public string? Link { get; set; }
+    [SupplyParameterFromQuery(Name = "token")] public string? Token { get; set; }
+    [SupplyParameterFromQuery(Name = "code")] public string? Code { get; set; }
 
     private string _email = "";
     private string _name = "";
@@ -116,12 +135,11 @@
     private string _confirm = "";
     private string? _error;
     private string? _errorField;
+    private string? _formError;
     private string? _lastView;
-    private string? _resetToken;
-    private string? _resetEmail;
-    private DateTimeOffset _resetExpiresAt;
-    private bool _resetCompleted;
     private bool _busy;
+
+    private string? ActiveResetToken => !string.IsNullOrWhiteSpace(Code) ? Code : Token;
 
     private Screen Current => View switch
     {
@@ -130,7 +148,7 @@
         "verify" => Resent ? Screen.Resent : Screen.Verify,
         "forgot" => Screen.Forgot,
         "reset-sent" => Screen.ResetSent,
-        "reset" => IsResetLinkValid ? Screen.Reset : Screen.Expired,
+        "reset" => !string.IsNullOrWhiteSpace(ActiveResetToken) ? Screen.Reset : Screen.Expired,
         "password-updated" => Screen.PasswordUpdated,
         _ => Screen.Unknown
     };
@@ -149,16 +167,20 @@
         _ => "Page not found"
     };
 
-    private string EmailForNotice => string.IsNullOrWhiteSpace(_email) ? SampleEmail : _email;
-
     private string Description => Current switch
     {
         Screen.SignIn => "Pick up right where your streaks left off.",
         Screen.SignUp => "One place for the streaks you want to keep.",
-        Screen.Verify => $"Open the demo verification link for {EmailForNotice} to finish setting up your account.",
-        Screen.Resent => $"A new demo verification link is ready for {EmailForNotice}.",
+        Screen.Verify => string.IsNullOrWhiteSpace(_email)
+            ? "Check your inbox for the verification link to finish setting up your account."
+            : $"Check your inbox at {_email} for the verification link to finish setting up your account.",
+        Screen.Resent => string.IsNullOrWhiteSpace(_email)
+            ? "A new verification link has been sent to your email."
+            : $"A new verification link has been sent to {_email}.",
         Screen.Forgot => "Enter the email on your account to get a reset link.",
-        Screen.ResetSent => $"Your demo password reset link for {EmailForNotice} is ready to open below.",
+        Screen.ResetSent => string.IsNullOrWhiteSpace(_email)
+            ? "If an account exists for that email, we sent a password reset link."
+            : $"If an account exists for {_email}, we sent a password reset link.",
         Screen.Reset => "Use 8 or more characters for your new password.",
         Screen.PasswordUpdated => "Sign in with your new password to get back to your streaks.",
         Screen.Expired => "Request a fresh password reset link to continue.",
@@ -175,10 +197,6 @@
 
     private string StatusIconSource => StatusIcon == "check" ? "/assets/icon-check.svg" : $"/assets/auth-{StatusIcon}.svg";
 
-    private string ResetHref => $"/auth/reset?link={_resetToken ?? "expired"}";
-
-    private bool IsResetLinkValid => _resetToken is not null && Link == _resetToken && DateTimeOffset.UtcNow < _resetExpiresAt;
-
     protected override void OnParametersSet()
     {
         if (_lastView == View)
@@ -191,6 +209,7 @@
         _confirm = "";
         _error = null;
         _errorField = null;
+        _formError = null;
     }
 
     private string? ErrorFor(string field) => _errorField == field ? _error : null;
@@ -211,6 +230,7 @@
         var screen = Current;
         _error = null;
         _errorField = null;
+        _formError = null;
 
         if (screen == Screen.SignUp && string.IsNullOrWhiteSpace(_name))
         {
@@ -228,55 +248,70 @@
             }
         }
 
+        if (screen is Screen.SignIn && string.IsNullOrEmpty(_password))
+        {
+            ShowError(nameof(_password), "Enter your password.");
+            return;
+        }
+
         if (screen is Screen.SignUp or Screen.Reset && _password.Length < 8)
         {
             ShowError(nameof(_password), "Enter at least 8 characters.");
             return;
         }
 
-        switch (screen)
+        if (screen == Screen.Reset && !string.Equals(_password, _confirm, StringComparison.Ordinal))
         {
-            case Screen.SignUp:
-                Navigation.NavigateTo("/auth/verify");
-                break;
-            case Screen.SignIn:
-                await SignInAsync();
-                break;
-            case Screen.Forgot:
-                _resetToken = Guid.NewGuid().ToString("N");
-                _resetEmail = _email;
-                _resetExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15);
-                _resetCompleted = false;
-                Navigation.NavigateTo("/auth/reset-sent");
-                break;
-            case Screen.Reset when !string.Equals(_password, _confirm, StringComparison.Ordinal):
-                ShowError(nameof(_confirm), "The passwords need to match.");
-                break;
-            case Screen.Reset:
-                _resetToken = null;
-                _resetCompleted = true;
-                Navigation.NavigateTo("/auth/password-updated");
-                break;
-        }
-    }
-
-    private async Task SignInAsync()
-    {
-        var isSample = string.Equals(_email, SampleEmail, StringComparison.OrdinalIgnoreCase);
-        var hasDemoReset = _resetCompleted && _password.Length >= 8 && string.Equals(_email, _resetEmail, StringComparison.OrdinalIgnoreCase);
-        if (!isSample || (_password != SamplePassword && !hasDemoReset))
-        {
-            ShowError(nameof(_password), "The email or password is incorrect.");
+            ShowError(nameof(_confirm), "The passwords need to match.");
             return;
         }
 
         _busy = true;
         try
         {
-            _password = "";
-            _resetCompleted = false;
-            await Store.SignInAsync(sample: true);
-            Navigation.NavigateTo("/app");
+            switch (screen)
+            {
+                case Screen.SignUp:
+                    var signUp = await Store.SignUpAsync(_name.Trim(), _email, _password);
+                    if (!signUp.Succeeded)
+                    {
+                        _formError = signUp.Error ?? "Could not create your account.";
+                        return;
+                    }
+                    _password = "";
+                    Navigation.NavigateTo(signUp.RequiresEmailVerification ? "/auth/verify" : "/welcome");
+                    break;
+                case Screen.SignIn:
+                    var signIn = await Store.SignInAsync(_email, _password);
+                    if (!signIn.Succeeded)
+                    {
+                        _formError = signIn.Error ?? "The email or password is incorrect.";
+                        return;
+                    }
+                    _password = "";
+                    Navigation.NavigateTo("/app");
+                    break;
+                case Screen.Forgot:
+                    var resetRequest = await Store.SendPasswordResetAsync(_email);
+                    if (!resetRequest.Succeeded)
+                    {
+                        _formError = resetRequest.Error ?? "Could not send a reset link.";
+                        return;
+                    }
+                    Navigation.NavigateTo("/auth/reset-sent");
+                    break;
+                case Screen.Reset:
+                    var update = await Store.UpdatePasswordAsync(ActiveResetToken!, _password);
+                    if (!update.Succeeded)
+                    {
+                        _formError = update.Error ?? "Could not update your password.";
+                        return;
+                    }
+                    _password = "";
+                    _confirm = "";
+                    Navigation.NavigateTo("/auth/password-updated");
+                    break;
+            }
         }
         finally
         {
@@ -284,19 +319,30 @@
         }
     }
 
-    private async Task FinishVerificationAsync()
+    private async Task ResendVerificationAsync()
     {
         if (_busy)
         {
             return;
         }
 
+        _formError = null;
+        if (string.IsNullOrWhiteSpace(_email))
+        {
+            _formError = "Enter your email on the sign-up page to request a new verification link.";
+            return;
+        }
+
         _busy = true;
         try
         {
-            var demoName = string.IsNullOrWhiteSpace(_name) ? "Mika Santos" : _name.Trim();
-            await Store.SignInAsync(sample: false, name: demoName, email: EmailForNotice);
-            Navigation.NavigateTo("/welcome");
+            var result = await Store.ResendVerificationAsync(_email);
+            if (!result.Succeeded)
+            {
+                _formError = result.Error ?? "Could not resend the verification email.";
+                return;
+            }
+            Navigation.NavigateTo("/auth/verify?resent=true");
         }
         finally
         {

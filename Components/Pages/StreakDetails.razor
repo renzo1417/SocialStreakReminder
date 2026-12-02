@@ -83,10 +83,11 @@ else
         _error = null;
         try
         {
-            if (await Store.CheckInAsync(StreakId)) Nav.NavigateTo($"/app/streaks/{StreakId}/checked-in");
-            else _error = "This streak is already checked in or its window has closed.";
+            var result = await Store.CheckInAsync(StreakId);
+            if (result.Succeeded) Nav.NavigateTo($"/app/streaks/{StreakId}/checked-in");
+            else _error = result.Error ?? "This streak is already checked in or its window has closed.";
         }
-        catch (JSException) { _error = "Couldn’t save your check-in. Try again."; }
+        catch (Exception) { _error = "Couldn’t save your check-in. Try again."; }
         finally { _busy = false; }
     }
 }

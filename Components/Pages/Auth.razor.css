@@ -69,9 +69,20 @@
 
 .auth-action:hover { background: #30333d; }
 .auth-action:disabled { cursor: wait; opacity: .7; }
-.auth-action:focus-visible, .auth-links a:focus-visible, .auth-forgot a:focus-visible {
+.auth-action:focus-visible, .auth-links a:focus-visible, .auth-forgot a:focus-visible, .auth-link-button:focus-visible {
     outline: 2px solid #5a4795;
     outline-offset: 3px;
+}
+
+.auth-form-error {
+    margin: 0;
+    color: #b42318;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.auth-status-error {
+    margin-top: 24px;
 }
 
 .auth-links, .auth-note {
@@ -88,13 +99,28 @@
     flex-wrap: wrap;
 }
 
-.auth-links a, .auth-forgot a {
+.auth-links a, .auth-forgot a, .auth-link-button {
     color: var(--ink, #181a21);
     font-weight: 650;
     text-decoration: none;
 }
 
-.auth-links a:hover, .auth-forgot a:hover { text-decoration: underline; }
+.auth-link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.auth-link-button:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+.auth-links a:hover, .auth-forgot a:hover, .auth-link-button:hover { text-decoration: underline; }
 .auth-note { margin-top: 31px; }
 .auth-links--extra { margin-top: 23px; }
 

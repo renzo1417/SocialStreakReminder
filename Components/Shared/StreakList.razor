@@ -30,7 +30,7 @@
 </div>
 
 @code {
-    [Inject] private DemoStore Store { get; set; } = default!;
+    [Inject] private StreakStore Store { get; set; } = default!;
     [Parameter, EditorRequired] public IReadOnlyList<Streak> Rows { get; set; } = [];
     [Parameter] public EventCallback<string> CheckIn { get; set; }
 }
