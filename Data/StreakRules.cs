@@ -5,9 +5,24 @@ namespace SocialStreakReminder.Data;
 public static class StreakRules
 {
     public static readonly string[] Platforms = ["Snapchat", "TikTok", "Instagram", "BeReal", "Duolingo"];
-    public static readonly string[] TimeZones = ["Asia/Manila", "Asia/Singapore", "Asia/Tokyo", "Europe/London"];
+    public static readonly string[] TimeZones =
+    [
+        "UTC",
+        "Asia/Manila",
+        "Asia/Singapore",
+        "Asia/Tokyo",
+        "Australia/Sydney",
+        "Europe/London",
+        "Europe/Berlin",
+        "America/New_York",
+        "America/Chicago",
+        "America/Los_Angeles"
+    ];
 
-    public static TimeZoneInfo Zone(string id) => TimeZoneInfo.FindSystemTimeZoneById(id);
+    public static TimeZoneInfo Zone(string? id) =>
+        !string.IsNullOrWhiteSpace(id) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone)
+            ? zone
+            : TimeZoneInfo.Utc;
 
     public static DateOnly LocalDate(DateTimeOffset instant, string zoneId) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone(zoneId)).DateTime);
@@ -28,7 +43,7 @@ public static class StreakRules
     public static bool CheckedInToday(Streak streak, DateTimeOffset now, string zoneId) =>
         streak.LastCheckInUtc is { } last && LocalDate(last, zoneId) == LocalDate(now, zoneId);
 
-    public static StreakStatus Status(Streak streak, DemoState state, DateTimeOffset now)
+    public static StreakStatus Status(Streak streak, AppState state, DateTimeOffset now)
     {
         if (streak.DeadlineUtc <= now) return StreakStatus.Expired;
         if (streak.FrozenUntilUtc > now) return StreakStatus.Frozen;

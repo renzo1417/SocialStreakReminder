@@ -8,7 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<DemoStore>();
+builder.Services.AddScoped<IAuthService, UnconfiguredAuthService>();
+builder.Services.AddScoped<IStreakRepository, UnconfiguredStreakRepository>();
+builder.Services.AddScoped<StreakStore>();
 if (builder.Environment.IsDevelopment())
 {
     var keys = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "obj", "development-keys"));

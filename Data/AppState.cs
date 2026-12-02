@@ -19,8 +19,9 @@ public sealed record ReminderPreferences
 public sealed record Streak
 {
     public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    public string UserId { get; init; } = "";
     public string Name { get; init; } = "";
-    public string Platform { get; init; } = "Snapchat";
+    public string Platform { get; init; } = "";
     public int Count { get; init; }
     public ResetRule Rule { get; init; }
     public DateTimeOffset DeadlineUtc { get; init; }
@@ -30,17 +31,50 @@ public sealed record Streak
     public int Restores { get; init; }
 }
 
-public sealed record CheckIn(string StreakId, DateTimeOffset AtUtc, int Count, Streak? Before = null);
+public sealed record CheckIn(
+    string Id,
+    string StreakId,
+    DateTimeOffset AtUtc,
+    int Count,
+    int? PreviousCount = null,
+    DateTimeOffset? PreviousDeadlineUtc = null,
+    DateTimeOffset? PreviousLastCheckInUtc = null,
+    DateTimeOffset? PreviousFrozenUntilUtc = null,
+    ResetRule? PreviousRule = null)
+{
+    public bool CanUndo => PreviousCount.HasValue && PreviousDeadlineUtc.HasValue && PreviousRule.HasValue;
+}
+
 public sealed record RecoveryEvent(string Id, string StreakId, RecoveryKind Kind, DateTimeOffset AtUtc, int Remaining);
 public sealed record ReminderEntry(Streak Streak, ReminderTier Tier, TimeSpan Remaining, DateTimeOffset TriggerAtUtc);
 
-public sealed class DemoState
+public sealed class AppState
 {
-    public string ProfileName { get; set; } = "Mika Santos";
-    public string Email { get; set; } = "mika@example.com";
-    public string TimeZoneId { get; set; } = "Asia/Manila";
+    public string UserId { get; set; } = "";
+    public string ProfileName { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string TimeZoneId { get; set; } = "UTC";
     public ReminderPreferences Preferences { get; set; } = new();
     public List<Streak> Streaks { get; init; } = [];
     public List<CheckIn> CheckIns { get; init; } = [];
     public List<RecoveryEvent> Recovery { get; init; } = [];
+}
+
+public sealed record AuthSession(string UserId, string Email, string ProfileName);
+
+public sealed record OperationResult(bool Succeeded, string? Error = null)
+{
+    public static OperationResult Ok() => new(true);
+    public static OperationResult Fail(string error) => new(false, error);
+}
+
+public sealed record AuthResult(
+    bool Succeeded,
+    AuthSession? Session = null,
+    bool RequiresEmailVerification = false,
+    string? Error = null)
+{
+    public static AuthResult SignedIn(AuthSession session) => new(true, session);
+    public static AuthResult VerificationRequired() => new(true, RequiresEmailVerification: true);
+    public static AuthResult Fail(string error) => new(false, Error: error);
 }

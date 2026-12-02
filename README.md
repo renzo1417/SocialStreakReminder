@@ -7,13 +7,13 @@ A .NET 10 Blazor Web App for manually tracking daily streaks across Snapchat, Ti
 - Track daily streaks across multiple social and habit platforms
 - Log check-ins, streak freezes, and streak recoveries
 - View upcoming reminders and in-app alerts (with optional browser notifications)
-- Demo authentication and onboarding flow with browser-persisted state
+- Database-ready authentication and persistence layer (`IAuthService` and `IStreakRepository`) prepared for Supabase
 
 ## Tech Stack
 
 - **.NET 10** (Blazor Web App)
 - **Tailwind CSS v4**
-- **JavaScript** (local persistence & browser notification worker)
+- **JavaScript** (Browser Web Notifications worker)
 
 ## Getting Started
 
@@ -30,9 +30,6 @@ Open `http://localhost:5091` in your browser.
 
 For active UI development, run `npm run css:watch` and `dotnet watch` in separate terminals.
 
-## Demo Login
+## Backend Status
 
-- **Email:** `mika@example.com`
-- **Password:** `StreakDemo123!`
-
-You can also create a new demo account to try the onboarding flow. All data is stored locally in your browser.
+All hardcoded demo data, sample credentials, and browser `localStorage` persistence have been removed. Authentication and data persistence are abstracted behind `IAuthService` and `IStreakRepository` and are ready to be wired to Supabase.
