@@ -7,6 +7,10 @@ internal static class BackendMessages
 
 public sealed class UnconfiguredAuthService : IAuthService
 {
+    public bool HasRecoveryToken => false;
+
+    public void SetRecoveryToken(string accessToken) { }
+
     public Task<AuthSession?> GetSessionAsync(CancellationToken ct = default) =>
         Task.FromResult<AuthSession?>(null);
 
@@ -14,6 +18,9 @@ public sealed class UnconfiguredAuthService : IAuthService
         Task.FromResult(AuthResult.Fail(BackendMessages.NotConfigured));
 
     public Task<AuthResult> SignUpAsync(string name, string email, string password, CancellationToken ct = default) =>
+        Task.FromResult(AuthResult.Fail(BackendMessages.NotConfigured));
+
+    public Task<AuthResult> CompleteSessionAsync(string accessToken, string? refreshToken, int expiresIn, CancellationToken ct = default) =>
         Task.FromResult(AuthResult.Fail(BackendMessages.NotConfigured));
 
     public Task<OperationResult> ResendVerificationAsync(string email, CancellationToken ct = default) =>

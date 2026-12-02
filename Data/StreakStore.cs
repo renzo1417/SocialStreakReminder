@@ -15,8 +15,11 @@ public sealed class StreakStore(
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool Ready { get; private set; }
     public bool IsSignedIn => _session is not null;
+    public bool HasRecoveryToken => auth.HasRecoveryToken;
     public bool LoadFailed { get; private set; }
     public event Action? Changed;
+
+    public void SetRecoveryToken(string accessToken) => auth.SetRecoveryToken(accessToken);
 
     public IReadOnlyList<Streak> Lineup => State.Streaks
         .OrderBy(x => Status(x) == StreakStatus.Done)
@@ -118,6 +121,27 @@ public sealed class StreakStore(
                 Ready = true;
                 Changed?.Invoke();
             }
+            return result;
+        }
+        catch (Exception ex)
+        {
+            return AuthResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<AuthResult> CompleteSessionAsync(string accessToken, string? refreshToken, int expiresIn)
+    {
+        try
+        {
+            var result = await auth.CompleteSessionAsync(accessToken, refreshToken, expiresIn);
+            if (!result.Succeeded || result.Session is not { } session) return result;
+
+            var loaded = HydrateSessionFields(await repository.LoadStateAsync(session.UserId), session);
+            _session = session;
+            State = loaded;
+            LoadFailed = false;
+            Ready = true;
+            Changed?.Invoke();
             return result;
         }
         catch (Exception ex)

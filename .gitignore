@@ -30,6 +30,11 @@ yarn-error.log*
 .env.local
 .env.*.local
 appsettings.Local.json
+appsettings.*.Local.json
+
+# Supabase local CLI artifacts
+supabase/.branches/
+supabase/.temp/
 
 # Logs and temporary files
 *.log
