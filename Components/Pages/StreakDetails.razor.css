@@ -23,6 +23,8 @@
 .history-check .subtle { background: var(--subtle); }
 .detail-no-activity { padding-top: 12px; }
 .detail-history .app-link { margin-top: 8px; }
+.app-button.detail-delete { color: var(--urgent); margin-top: 16px; }
+.app-button.detail-delete:hover:not(:disabled) { background: var(--urgent-bg); }
 @media(max-width: 1023px) {
     .detail-header { position: relative; min-height: 83px; align-items: start; margin-bottom: 4px; gap: 10px; padding-bottom: 10px; }
     .detail-header ::deep .platform-tile { width: 42px; height: 42px; }

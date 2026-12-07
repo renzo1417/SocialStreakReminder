@@ -2,6 +2,7 @@
 @layout AppLayout
 @inherits LiveAppPage
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 @{
     var streak = Store.State.Streaks.Find(x => x.Id == StreakId);
@@ -33,7 +34,7 @@ else
             }
             else
             {
-                <button class="app-button" @onclick="CheckInAsync" disabled="@(_busy || status == StreakStatus.Done)">@(status == StreakStatus.Done ? "Checked in" : "Done")</button>
+                <button class="app-button" @onclick="CheckInAsync" disabled="@(_busy || _deleting || status == StreakStatus.Done)">@(status == StreakStatus.Done ? "Checked in" : "Done")</button>
             }
             <img class="detail-flame screen-desktop" src="/assets/flame.svg" alt="" />
         </section>
@@ -57,6 +58,9 @@ else
             <a class="app-link screen-mobile" href="/app/freeze/history">View freeze history</a>
         </section>
     </div>
+    <button type="button" class="app-button secondary detail-delete" @onclick="() => DeleteAsync(streak.Id, streak.Name)" disabled="@(_busy || _deleting)">
+        @(_deleting ? "Deleting…" : "Delete streak")
+    </button>
 }
 @if (_error is not null) { <p class="app-message error mt-3" role="alert">@_error</p> }
 
@@ -64,6 +68,7 @@ else
     [Parameter] public string StreakId { get; set; } = "";
     private string? _error;
     private bool _busy;
+    private bool _deleting;
 
     private static string Quantity(int count, string unit) => $"{count} {unit}{(count == 1 ? "" : "s")}";
 
@@ -78,7 +83,7 @@ else
 
     private async Task CheckInAsync()
     {
-        if (_busy) return;
+        if (_busy || _deleting) return;
         _busy = true;
         _error = null;
         try
@@ -89,5 +94,23 @@ else
         }
         catch (Exception) { _error = "Couldn’t save your check-in. Try again."; }
         finally { _busy = false; }
+    }
+
+    private async Task DeleteAsync(string streakId, string streakName)
+    {
+        if (_busy || _deleting) return;
+        _deleting = true;
+        _error = null;
+        try
+        {
+            var confirmed = await JS.InvokeAsync<bool>("confirm", $"Delete \"{streakName}\" and its check-in and recovery history?\n\nThis can’t be undone.");
+            if (!confirmed) return;
+
+            var result = await Store.DeleteStreakAsync(streakId);
+            if (result.Succeeded) Nav.NavigateTo("/app/streaks", replace: true);
+            else _error = result.Error ?? "Couldn’t delete this streak. Try again.";
+        }
+        catch (Exception) { _error = "Couldn’t delete this streak. Try again."; }
+        finally { _deleting = false; }
     }
 }
