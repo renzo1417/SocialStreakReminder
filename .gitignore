@@ -8,6 +8,10 @@ TestResults/
 *.nupkg
 *.snupkg
 
+# Local design notes and submission exports
+/docs/
+/output/pdf/
+
 # IDE and editor files
 .vs/
 .idea/
