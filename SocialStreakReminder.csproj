@@ -10,6 +10,7 @@
   <ItemGroup>
     <Content Remove="node_modules\**\*" />
     <None Remove="node_modules\**\*" />
+    <Content Update="appsettings*.Local.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>

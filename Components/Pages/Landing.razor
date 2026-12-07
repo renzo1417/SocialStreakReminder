@@ -50,10 +50,15 @@ else
                     <h1 id="landing-heading">
                         <span class="landing-title-line">
                             Keep your streaks going.
-                            @Artwork("title-flame", "landing-title-flame")
-                            @Artwork("title-spark", "landing-title-spark")
+                            <span class="landing-title-mark landing-title-mark-flame" aria-hidden="true">
+                                @Artwork("title-flame", "landing-title-flame")
+                                @Artwork("title-spark", "landing-title-spark")
+                            </span>
                         </span>
-                        <span class="landing-title-line landing-title-detail">Know what’s due next.</span>
+                        <span class="landing-title-line landing-title-detail">
+                            <img class="landing-title-mark landing-title-clock" src="/assets/icon-clock.svg" alt="" width="32" height="32" />
+                            Know what’s due next.
+                        </span>
                     </h1>
                     <p class="landing-lead">Track streaks across apps, set reminders, and log check-ins in one place.</p>
                     <div class="landing-hero-actions flex items-center justify-center">
@@ -121,63 +126,105 @@ else
                     </div>
                 </div>
                 <div class="landing-lineup-cards content-width grid" data-landing-reveal="article">
-                    <article class="landing-lineup-card landing-peach">
-                        <h3>Know what’s due first</h3>
-                        <p>Shortest countdown first.</p>
-                        <div class="landing-example flex items-center">
-                            @Logo("snapchat")
-                            <div><b>Mika · Snapchat</b><span class="landing-urgent">44m left</span></div>
+                    <article class="landing-lineup-card landing-countdown-card">
+                        <div class="landing-bento-copy">
+                            <h3>Know what’s due first</h3>
+                            <p>Shortest countdown first.</p>
+                        </div>
+                        <div class="landing-countdown-visual">
+                            <div class="landing-sample-identity">@Logo("snapchat") <b>Mika · Snapchat</b></div>
+                            <div class="landing-countdown-value">
+                                <strong>44m left</strong>
+                                <span class="landing-pill landing-pill-urgent">
+                                    <img src="/assets/landing/status-urgent.svg" alt="" width="6" height="6" /> Urgent
+                                </span>
+                            </div>
+                            <div class="landing-countdown-track" aria-hidden="true"><span></span></div>
                         </div>
                     </article>
-                    <article class="landing-lineup-card landing-green">
-                        <h3>Check in with one tap</h3>
-                        <p>Your count and deadline update together.</p>
-                        <div class="landing-example flex items-center">
-                            @Icon("check", "landing-green")
-                            <div><b>Check-in recorded</b><span class="landing-success">128 days</span></div>
+                    <article class="landing-lineup-card landing-checkin-card" data-checkin-demo>
+                        <div class="landing-bento-copy">
+                            <h3>Check in with one tap</h3>
+                            <p>Your count and deadline update together.</p>
+                        </div>
+                        <div class="landing-checkin-visual">
+                            <div class="landing-checkin-heading">
+                                <span>Sample streak</span>
+                                @Icon("check")
+                            </div>
+                            <div aria-live="polite" aria-atomic="true">
+                                <strong class="landing-checkin-count" data-checkin-count>127 days</strong>
+                                <p data-checkin-status>Ready to check in</p>
+                            </div>
+                            <button type="button" class="landing-demo-button" data-checkin-action hidden>Done</button>
                         </div>
                     </article>
                 </div>
             </section>
 
-            <section class="landing-tagline text-center" aria-label="Little rituals add up">
+            <section class="landing-tagline text-center" aria-labelledby="landing-tagline-heading">
                 @Artwork("tagline-orbit", "tagline-orbit")
-                <p aria-hidden="true" data-landing-reveal="span"><span>Little</span> <span>rituals</span><br class="landing-mobile-break" /> <span>add</span> <span>up</span></p>
+                <h2 id="landing-tagline-heading" data-landing-reveal="span"><span>Little</span> <span>rituals</span><br class="landing-mobile-break" /> <span>add</span> <span>up</span></h2>
                 @Artwork("tagline-spark-first", "tagline-spark-first")
                 @Artwork("tagline-spark-second", "tagline-spark-second")
             </section>
 
             <section class="landing-rules content-width" aria-labelledby="landing-rules-heading">
-                <h2 class="landing-section-heading" id="landing-rules-heading">Different clocks<span class="landing-desktop-punctuation">,</span><br class="landing-mobile-break" /> <span class="landing-desktop-next">one</span><span class="landing-mobile-next">One</span> clear next step</h2>
+                <h2 class="landing-section-heading" id="landing-rules-heading">Different clocks<span class="landing-desktop-punctuation">,</span><br class="landing-mobile-break" /><span class="landing-desktop-next">&nbsp;one</span><span class="landing-mobile-next">One</span> clear next step</h2>
                 <p class="landing-lead">Match your reset rules and get a heads-up before time runs out.</p>
                 <div class="landing-rule-grid grid" data-landing-reveal="article">
-                    <article class="landing-rule landing-ice">
-                        @Icon("calendar")
-                        <h3>Midnight reset</h3>
-                        <p>A new window opens at midnight in your time zone.</p>
-                        <strong>12:00 AM</strong>
+                    <article class="landing-rule">
+                        <div class="landing-rule-copy">
+                            <h3>Midnight reset</h3>
+                            <p>A new window opens at midnight in your time zone.</p>
+                        </div>
+                        <div class="landing-rule-time">
+                            @Icon("calendar")
+                            <strong>12:00 AM</strong>
+                        </div>
                     </article>
-                    <article class="landing-rule landing-peach">
-                        @Icon("clock")
-                        <h3>Rolling 24 hours</h3>
-                        <p>The next window starts when you check in.</p>
-                        <strong>23h 59m</strong>
+                    <article class="landing-rule">
+                        <div class="landing-rule-copy">
+                            <h3>Rolling 24 hours</h3>
+                            <p>The next window starts when you check in.</p>
+                        </div>
+                        <div class="landing-rule-time">
+                            @Icon("clock")
+                            <strong>23h 59m</strong>
+                        </div>
                     </article>
                 </div>
-                <article class="landing-alert-preview">
-                    <h3>A nudge at the right moment</h3>
-                    <p>Choose how early each alert arrives.</p>
-                    <div class="landing-alert-grid grid">
-                        @foreach (var alert in Alerts)
+                <article class="landing-alert-preview" data-reminder-demo>
+                    <div class="landing-alert-copy">
+                        <h3>A nudge at the right moment</h3>
+                        <p>Choose how early each alert arrives.</p>
+                        <fieldset class="landing-alert-choices" aria-label="Example alert timing">
+                            @for (var index = 0; index < Alerts.Length; index++)
+                            {
+                                var alert = Alerts[index];
+                                <label class="landing-alert-choice">
+                                    <input type="radio" name="landing-reminder" value="@index" checked="@(index == 0)" disabled />
+                                    <span>@alert.Status <small>@alert.When</small></span>
+                                </label>
+                            }
+                        </fieldset>
+                    </div>
+                    <div class="landing-alert-screen" aria-live="polite">
+                        @for (var index = 0; index < Alerts.Length; index++)
                         {
-                            <div class="landing-alert-example">
-                                <span class="landing-pill @($"landing-pill-{alert.Tone}")">
-                                    <img src="@($"/assets/landing/status-{alert.Tone}.svg")" alt="" width="6" height="6" />
-                                    @alert.Status
-                                </span>
-                                <div>
-                                    <b>@alert.When</b>
-                                    <span>@alert.Streak</span>
+                            var alert = Alerts[index];
+                            <div class="landing-alert-example" data-reminder-panel hidden="@(index != 0)">
+                                <div class="landing-notification-heading">
+                                    @Icon("bell")
+                                    <span>Reminder preview</span>
+                                </div>
+                                <strong>@alert.Streak</strong>
+                                <div class="landing-notification-meta">
+                                    <span class="landing-pill @($"landing-pill-{alert.Tone}")">
+                                        <img src="@($"/assets/landing/status-{alert.Tone}.svg")" alt="" width="6" height="6" />
+                                        @alert.Status
+                                    </span>
+                                    <span>@alert.When</span>
                                 </div>
                             </div>
                         }
@@ -188,26 +235,38 @@ else
             <section class="landing-steps" id="how-it-works" aria-labelledby="landing-steps-heading">
                 <div class="content-width">
                     <h2 class="landing-section-heading" id="landing-steps-heading">From first streak to daily habit</h2>
-                    <div class="landing-steps-grid grid" data-landing-reveal="article">
-                        @foreach (var step in Steps)
-                        {
-                            <article class="landing-step">
-                                @Icon(step.Icon, step.Tone)
-                                <h3>@step.Heading</h3>
-                                <p>@step.Description</p>
-                                <div class="landing-step-example flex items-center @step.ExampleTone">
-                                    @if (step.Icon == "plus")
-                                    {
-                                        @Logo("snapchat")
-                                    }
-                                    else
-                                    {
-                                        <img src="@($"/assets/icon-{step.ExampleIcon}.svg")" alt="" width="22" height="22" />
-                                    }
-                                    <span>@step.Example</span>
+                    <div class="landing-steps-grid grid" data-walkthrough data-landing-reveal=".landing-walkthrough-controls, .landing-walkthrough-display">
+                        <div class="landing-walkthrough-controls" role="group" aria-label="Streak walkthrough">
+                            @for (var index = 0; index < Steps.Length; index++)
+                            {
+                                var step = Steps[index];
+                                <button type="button" class="landing-step" data-walkthrough-step aria-pressed="@(index == 0 ? "true" : "false")"
+                                        aria-controls="landing-walkthrough-display" disabled>
+                                    <span class="landing-step-index" aria-hidden="true">0@(index + 1)</span>
+                                    <span><strong>@step.Heading</strong><span class="landing-step-description">@step.Description</span></span>
+                                </button>
+                            }
+                        </div>
+                        <div class="landing-walkthrough-display" id="landing-walkthrough-display" aria-live="polite">
+                            <div class="landing-walkthrough-brand">@Logo("snapchat") <strong>Mika · Snapchat</strong></div>
+                            @for (var index = 0; index < Steps.Length; index++)
+                            {
+                                var step = Steps[index];
+                                <div class="landing-walkthrough-example" data-walkthrough-panel hidden="@(index != 0)">
+                                    <span>@step.Heading</span>
+                                    <div class="landing-walkthrough-value @step.Tone">
+                                        @Icon(step.Icon)
+                                        <strong>@step.Example</strong>
+                                    </div>
+                                    <div class="landing-walkthrough-track" aria-hidden="true">
+                                        @for (var segment = 0; segment < Steps.Length; segment++)
+                                        {
+                                            <span class="@(segment <= index ? "is-filled" : "")"></span>
+                                        }
+                                    </div>
                                 </div>
-                            </article>
-                        }
+                            }
+                        </div>
                     </div>
                 </div>
             </section>
@@ -236,11 +295,12 @@ else
             <section class="landing-faq content-width grid" id="faq" aria-labelledby="landing-faq-heading">
                 <h2 class="landing-section-heading" id="landing-faq-heading">Questions, answered</h2>
                 <div>
-                    @foreach (var question in Questions)
+                    @for (var index = 0; index < Questions.Length; index++)
                     {
-                        <details open class="landing-faq-item">
-                            <summary>@question.Title</summary>
-                            <p>@question.Answer</p>
+                        var question = Questions[index];
+                        <details open="@(index == 0)" class="landing-faq-item">
+                            <summary>@question.Title <span class="landing-disclosure-mark" aria-hidden="true"></span></summary>
+                            <div class="landing-faq-answer"><p>@question.Answer</p></div>
                         </details>
                     }
                 </div>
@@ -317,11 +377,11 @@ else
         ("On track", "track", "12 hours before", "Spanish · Duolingo")
     ];
 
-    private static readonly (string Heading, string Description, string Icon, string Tone, string Example, string ExampleIcon, string ExampleTone)[] Steps =
+    private static readonly (string Heading, string Description, string Example, string Icon, string Tone)[] Steps =
     [
-        ("Add a streak", "Choose an app, name the streak, and enter the count you already have.", "plus", "landing-lavender", "Snapchat · Mika", "plus", "landing-peach"),
-        ("Set your window", "Pick midnight or a rolling day. Choose when you want a reminder.", "clock", "landing-ice", "Rolling 24 hours", "clock", "landing-ice"),
-        ("Check in", "Do the activity in its app, then tap Done here to update your count.", "check", "landing-ember", "128 days · Done", "check", "landing-green")
+        ("Add a streak", "Choose an app, name the streak, and enter the count you already have.", "Snapchat · Mika", "plus", ""),
+        ("Set your window", "Pick midnight or a rolling day. Choose when you want a reminder.", "Rolling 24 hours", "clock", "walkthrough-window"),
+        ("Check in", "Do the activity in its app, then tap Done here to update your count.", "128 days · Done", "check", "walkthrough-confirmed")
     ];
 
     private RenderFragment Brand(string title, string href) => @<a href="@href" class="landing-brand flex items-center">

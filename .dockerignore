@@ -1,0 +1,10 @@
+.git
+**/bin
+**/obj
+**/node_modules
+**/.env
+**/.env.*
+**/appsettings*.Local.json
+out
+publish
+artifacts
