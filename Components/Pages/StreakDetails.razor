@@ -34,7 +34,7 @@ else
             }
             else
             {
-                <button class="app-button" @onclick="CheckInAsync" disabled="@(_busy || _deleting || status == StreakStatus.Done)">@(status == StreakStatus.Done ? "Checked in" : "Done")</button>
+                <button class="app-button" @onclick="CheckInAsync" disabled="@(_busy || _deleting || status == StreakStatus.Done)">@(_busy ? "Checking in…" : status == StreakStatus.Done ? "Checked in" : "Done")</button>
             }
             <img class="detail-flame screen-desktop" src="/assets/flame.svg" alt="" />
         </section>

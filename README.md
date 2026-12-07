@@ -2,6 +2,8 @@
 
 A .NET 10 Blazor Web App for manually tracking daily streaks across Snapchat, TikTok, Instagram, BeReal, and Duolingo. Built with Tailwind CSS, it helps you log check-ins, manage streak freezes and recoveries, and stay on top of reminders in one place.
 
+[Open the live app on Render](https://socialstreakreminder.onrender.com/)
+
 ## Features
 
 - Track daily streaks across multiple social and habit platforms
@@ -18,9 +20,10 @@ A .NET 10 Blazor Web App for manually tracking daily streaks across Snapchat, Ti
 
 ## Supabase Setup
 
-1. Open your Supabase project's **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql) to create the `profiles`, `streaks`, `check_ins`, and `recovery_events` tables, triggers, and Row Level Security policies.
-2. In Supabase **Authentication -> URL Configuration**, add `http://localhost:5091/**` (and your production URL) to **Redirect URLs**.
-3. Add your Supabase URL and publishable key in gitignored `appsettings.Local.json`:
+1. For a new Supabase project, open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql) to create the tables, triggers, and Row Level Security policies.
+2. Run the [atomic check-in migration](supabase/migrations/20261207000000_atomic_streak_check_ins.sql) in **SQL Editor** before deploying the app. Existing projects with the four tables can start with this step.
+3. In Supabase **Authentication → URL Configuration**, add `http://localhost:5091/**` for local development. For Render, add `https://socialstreakreminder.onrender.com/auth/callback` and `https://socialstreakreminder.onrender.com/auth/reset` to **Redirect URLs**.
+4. Add your Supabase URL and publishable key in gitignored `appsettings.Local.json`:
 
 ```json
 {

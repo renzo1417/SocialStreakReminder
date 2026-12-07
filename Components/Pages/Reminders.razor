@@ -169,7 +169,7 @@ else
                     </a>
                 </section>
             }
-            <button class="reminder-button save-preferences" type="button" @onclick="SavePreferences" disabled="@saving">Save preferences</button>
+            <button class="reminder-button save-preferences" type="button" @onclick="SavePreferences" disabled="@saving">@(saving ? "Saving…" : "Save preferences")</button>
             @if (saveError is not null)
             {
                 <p class="app-message error mt-3" role="alert">@saveError</p>

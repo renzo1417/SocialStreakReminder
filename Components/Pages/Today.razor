@@ -67,7 +67,7 @@ else
                 <div class="next-byline"><PlatformMark Platform="@next.Platform" Bare="true" /><div><strong>Next check-in</strong><small>@next.Name · @next.Platform</small></div></div>
                 <h2>@Store.Countdown(next)</h2>
                 <div class="priority-status"><StatusBadge Status="Store.Status(next)" /><a class="screen-desktop" href="@($"/app/streaks/{next.Id}")">View streak</a></div>
-                <button class="app-button accent next-done" disabled="@_busy" @onclick="() => CheckInAsync(next.Id)">Done</button>
+                <button class="app-button accent next-done" disabled="@Busy" @onclick="() => CheckInAsync(next.Id)">@(_checkingIn ? "Checking in…" : "Done")</button>
             }
             else
             {
@@ -132,7 +132,7 @@ else
                 <span class="app-tip-icon green"><Icon Name="check" /></span>
                 <div>
                     <strong role="status">@checkedStreak.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() checked in · @checkedStreak.Count days</strong>
-                    <button type="button" @onclick="() => UndoAsync(checkedStreak.Id)" disabled="@_busy">Undo</button>
+                    <button type="button" @onclick="() => UndoAsync(checkedStreak.Id)" disabled="@Busy">@(_undoing ? "Undoing…" : "Undo")</button>
                 </div>
             </div>
         }
@@ -147,13 +147,15 @@ else
 
 @code {
     [SupplyParameterFromQuery] public string? Checked { get; set; }
-    private bool _busy;
+    private bool _checkingIn;
+    private bool _undoing;
     private string? _error;
+    private bool Busy => _checkingIn || _undoing;
 
     private async Task CheckInAsync(string id)
     {
-        if (_busy) return;
-        _busy = true;
+        if (Busy) return;
+        _checkingIn = true;
         _error = null;
         try
         {
@@ -167,14 +169,15 @@ else
         }
         finally
         {
-            _busy = false;
+            _checkingIn = false;
         }
     }
 
     private async Task UndoAsync(string id)
     {
-        if (_busy) return;
-        _busy = true;
+        if (Busy) return;
+        _undoing = true;
+        _error = null;
         try
         {
             var result = await Store.UndoCheckInAsync(id);
@@ -182,6 +185,6 @@ else
             else _error = result.Error ?? "This check-in can’t be undone because the streak has changed.";
         }
         catch (Exception) { _error = "Couldn’t undo your check-in. Try again."; }
-        finally { _busy = false; }
+        finally { _undoing = false; }
     }
 }

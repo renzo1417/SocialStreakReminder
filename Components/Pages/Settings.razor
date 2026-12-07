@@ -37,7 +37,7 @@
                     {
                         <p class="profile-error" role="alert">@profileError</p>
                     }
-                    <button class="settings-button save-profile" type="submit" disabled="@saving">Save profile</button>
+                    <button class="settings-button save-profile" type="submit" disabled="@saving">@(saving ? "Saving…" : "Save profile")</button>
                 </form>
                 @PreferencePanel(true)
             </div>
@@ -64,7 +64,7 @@
                     {
                         <p class="profile-error" role="alert">@zoneError</p>
                     }
-                    <button class="settings-button save-zone" type="button" @onclick="SaveTimeZone" disabled="@saving">Save time zone</button>
+                    <button class="settings-button save-zone" type="button" @onclick="SaveTimeZone" disabled="@saving">@(saving ? "Saving…" : "Save time zone")</button>
                 </section>
                 <aside class="settings-card timezone-preview">
                     <h2>Midnight reset preview</h2>

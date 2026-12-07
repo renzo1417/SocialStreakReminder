@@ -34,7 +34,7 @@
                         {
                             <p class="auth-form-error" role="alert">@_formError</p>
                         }
-                        <button class="auth-action" type="submit" disabled="@_busy">Create my account</button>
+                        <button class="auth-action" type="submit" disabled="@_busy">@(_busy ? "Creating account…" : "Create my account")</button>
                     </form>
                     <p class="auth-links"><span>Already have an account?</span><a href="/auth/sign-in">Sign in</a></p>
                     break;
@@ -49,7 +49,7 @@
                         {
                             <p class="auth-form-error" role="alert">@_formError</p>
                         }
-                        <button class="auth-action" type="submit" disabled="@_busy">@(_error is null && _formError is null ? "Sign in" : "Try again")</button>
+                        <button class="auth-action" type="submit" disabled="@_busy">@(_busy ? "Signing in…" : _error is null && _formError is null ? "Sign in" : "Try again")</button>
                     </form>
                     <p class="auth-links"><span>New here?</span><a href="/auth/sign-up">Create an account</a></p>
                     break;

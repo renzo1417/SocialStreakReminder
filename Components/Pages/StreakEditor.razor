@@ -70,7 +70,7 @@ else
                 </label>
             </fieldset>
             <div class="editor-actions">
-                <button class="app-button block" disabled="@_busy">@(Editing ? "Save changes" : "Add streak")</button>
+                <button class="app-button block" disabled="@_busy">@(_busy ? "Saving…" : Editing ? "Save changes" : "Add streak")</button>
                 <a class="app-tail" href="@BackHref">Cancel</a>
             </div>
         </form>
