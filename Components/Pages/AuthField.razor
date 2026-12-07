@@ -1,10 +1,10 @@
 <div class="auth-field">
     <label for="@Id">@Label</label>
     <div class="auth-input @(Error is null ? "" : "auth-input--error") @(Type == "password" ? "auth-input--password" : "")">
-        <input id="@Id" type="@InputType" value="@Value" placeholder="@Placeholder"
+        <input id="@Id" type="@InputType" placeholder="@Placeholder"
                autocomplete="@Autocomplete" maxlength="128" required
                aria-invalid="@(Error is null ? "false" : "true")" aria-describedby="@(Error is null ? null : $"{Id}-error")"
-               @oninput="SetValue" />
+               @bind:get="Value" @bind:set="SetValueAsync" @bind:event="oninput" />
         @if (Type == "password")
         {
             <button class="password-visibility" type="button" @onclick="() => _visible = !_visible"
@@ -33,5 +33,5 @@
     private bool _visible;
     private string InputType => Type == "password" && _visible ? "text" : Type;
 
-    private Task SetValue(ChangeEventArgs args) => ValueChanged.InvokeAsync(args.Value as string ?? "");
+    private Task SetValueAsync(string value) => ValueChanged.InvokeAsync(value);
 }
