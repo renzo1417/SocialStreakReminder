@@ -288,7 +288,7 @@ public sealed class StreakStore(
         });
 
     public Task<OperationResult> CheckInAsync(string id) =>
-        ExecuteWriteAsync(async session =>
+        ExecuteWriteAsync(async _ =>
         {
             var index = State.Streaks.FindIndex(x => x.Id == id);
             if (index < 0) return OperationResult.Fail("Streak could not be found.");
@@ -317,7 +317,7 @@ public sealed class StreakStore(
                 PreviousFrozenUntilUtc: streak.FrozenUntilUtc,
                 PreviousRule: streak.Rule);
 
-            var result = await repository.RecordCheckInAsync(session.UserId, updatedStreak, checkIn);
+            var result = await repository.RecordCheckInAsync(updatedStreak, checkIn);
             if (!result.Succeeded) return result;
 
             State.Streaks[index] = updatedStreak;
@@ -326,7 +326,7 @@ public sealed class StreakStore(
         });
 
     public Task<OperationResult> UndoCheckInAsync(string id) =>
-        ExecuteWriteAsync(async session =>
+        ExecuteWriteAsync(async _ =>
         {
             var index = State.Streaks.FindIndex(x => x.Id == id);
             if (index < 0) return OperationResult.Fail("Streak could not be found.");
@@ -349,7 +349,7 @@ public sealed class StreakStore(
                 FrozenUntilUtc = checkIn.PreviousFrozenUntilUtc
             };
 
-            var result = await repository.UndoCheckInAsync(session.UserId, restored, checkIn.Id);
+            var result = await repository.UndoCheckInAsync(current, checkIn.Id);
             if (!result.Succeeded) return result;
 
             State.Streaks[index] = restored;

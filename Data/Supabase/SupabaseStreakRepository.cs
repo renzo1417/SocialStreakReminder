@@ -147,50 +147,34 @@ public sealed class SupabaseStreakRepository(
             ct);
     }
 
-    public async Task<OperationResult> RecordCheckInAsync(string userId, Streak updatedStreak, CheckIn checkIn, CancellationToken ct = default)
-    {
-        var encodedUser = Uri.EscapeDataString(userId);
-        var encodedId = Uri.EscapeDataString(updatedStreak.Id);
-
-        var streakResult = await SendOperationAsync(() => new HttpRequestMessage(
-            HttpMethod.Patch,
-            $"rest/v1/streaks?id=eq.{encodedId}&user_id=eq.{encodedUser}")
+    public Task<OperationResult> RecordCheckInAsync(Streak updatedStreak, CheckIn checkIn, CancellationToken ct = default) =>
+        SendOperationAsync(() => new HttpRequestMessage(HttpMethod.Post, "rest/v1/rpc/record_streak_check_in")
         {
-            Content = JsonContent.Create(
-                new StreakCheckInPatch(updatedStreak.Count, updatedStreak.DeadlineUtc, updatedStreak.LastCheckInUtc, updatedStreak.FrozenUntilUtc),
-                options: SupabaseJson.Options)
+            Content = JsonContent.Create(new
+            {
+                p_streak_id = updatedStreak.Id,
+                p_check_in_id = checkIn.Id,
+                p_at_utc = checkIn.AtUtc,
+                p_deadline_utc = updatedStreak.DeadlineUtc,
+                p_previous_count = checkIn.PreviousCount,
+                p_previous_deadline_utc = checkIn.PreviousDeadlineUtc,
+                p_previous_last_check_in_utc = checkIn.PreviousLastCheckInUtc,
+                p_previous_frozen_until_utc = checkIn.PreviousFrozenUntilUtc,
+                p_previous_rule = checkIn.PreviousRule?.ToString()
+            }, options: SupabaseJson.Options)
         }, "Couldn’t save your check-in. Try again.", ct);
 
-        if (!streakResult.Succeeded) return streakResult;
-
-        return await SendOperationAsync(() => new HttpRequestMessage(HttpMethod.Post, "rest/v1/check_ins")
+    public Task<OperationResult> UndoCheckInAsync(Streak currentStreak, string checkInId, CancellationToken ct = default) =>
+        SendOperationAsync(() => new HttpRequestMessage(HttpMethod.Post, "rest/v1/rpc/undo_streak_check_in")
         {
-            Content = JsonContent.Create(CheckInRow.FromDomain(userId, checkIn), options: SupabaseJson.Options)
-        }, "Couldn’t record your check-in history. Try again.", ct);
-    }
-
-    public async Task<OperationResult> UndoCheckInAsync(string userId, Streak restoredStreak, string checkInId, CancellationToken ct = default)
-    {
-        var encodedUser = Uri.EscapeDataString(userId);
-        var encodedStreak = Uri.EscapeDataString(restoredStreak.Id);
-        var encodedCheckIn = Uri.EscapeDataString(checkInId);
-
-        var streakResult = await SendOperationAsync(() => new HttpRequestMessage(
-            HttpMethod.Patch,
-            $"rest/v1/streaks?id=eq.{encodedStreak}&user_id=eq.{encodedUser}")
-        {
-            Content = JsonContent.Create(
-                new StreakCheckInPatch(restoredStreak.Count, restoredStreak.DeadlineUtc, restoredStreak.LastCheckInUtc, restoredStreak.FrozenUntilUtc),
-                options: SupabaseJson.Options)
+            Content = JsonContent.Create(new
+            {
+                p_streak_id = currentStreak.Id,
+                p_check_in_id = checkInId,
+                p_expected_deadline_utc = currentStreak.DeadlineUtc,
+                p_expected_frozen_until_utc = currentStreak.FrozenUntilUtc
+            }, options: SupabaseJson.Options)
         }, "Couldn’t undo your check-in. Try again.", ct);
-
-        if (!streakResult.Succeeded) return streakResult;
-
-        return await SendOperationAsync(
-            () => new HttpRequestMessage(HttpMethod.Delete, $"rest/v1/check_ins?id=eq.{encodedCheckIn}&user_id=eq.{encodedUser}"),
-            "Couldn’t remove the check-in entry. Try again.",
-            ct);
-    }
 
     public Task<OperationResult> SaveBalancesAsync(string userId, string streakId, int freezes, int restores, CancellationToken ct = default)
     {

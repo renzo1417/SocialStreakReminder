@@ -55,10 +55,10 @@ public sealed class UnconfiguredStreakRepository : IStreakRepository
     public Task<OperationResult> DeleteStreakAsync(string userId, string streakId, CancellationToken ct = default) =>
         Task.FromResult(OperationResult.Fail(BackendMessages.NotConfigured));
 
-    public Task<OperationResult> RecordCheckInAsync(string userId, Streak updatedStreak, CheckIn checkIn, CancellationToken ct = default) =>
+    public Task<OperationResult> RecordCheckInAsync(Streak updatedStreak, CheckIn checkIn, CancellationToken ct = default) =>
         Task.FromResult(OperationResult.Fail(BackendMessages.NotConfigured));
 
-    public Task<OperationResult> UndoCheckInAsync(string userId, Streak restoredStreak, string checkInId, CancellationToken ct = default) =>
+    public Task<OperationResult> UndoCheckInAsync(Streak currentStreak, string checkInId, CancellationToken ct = default) =>
         Task.FromResult(OperationResult.Fail(BackendMessages.NotConfigured));
 
     public Task<OperationResult> SaveBalancesAsync(string userId, string streakId, int freezes, int restores, CancellationToken ct = default) =>

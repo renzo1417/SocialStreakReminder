@@ -165,12 +165,6 @@ internal sealed record StreakUpdatePatch(
     [property: JsonPropertyName("rule")] string Rule,
     [property: JsonPropertyName("deadline_utc")] DateTimeOffset DeadlineUtc);
 
-internal sealed record StreakCheckInPatch(
-    [property: JsonPropertyName("count")] int Count,
-    [property: JsonPropertyName("deadline_utc")] DateTimeOffset DeadlineUtc,
-    [property: JsonPropertyName("last_check_in_utc")] DateTimeOffset? LastCheckInUtc,
-    [property: JsonPropertyName("frozen_until_utc")] DateTimeOffset? FrozenUntilUtc);
-
 internal sealed record StreakDeadlinePatch(
     [property: JsonPropertyName("deadline_utc")] DateTimeOffset DeadlineUtc);
 
@@ -212,19 +206,6 @@ internal sealed record CheckInRow
             rule);
     }
 
-    public static CheckInRow FromDomain(string userId, CheckIn checkIn) => new()
-    {
-        Id = checkIn.Id,
-        UserId = userId,
-        StreakId = checkIn.StreakId,
-        AtUtc = checkIn.AtUtc,
-        Count = checkIn.Count,
-        PreviousCount = checkIn.PreviousCount,
-        PreviousDeadlineUtc = checkIn.PreviousDeadlineUtc,
-        PreviousLastCheckInUtc = checkIn.PreviousLastCheckInUtc,
-        PreviousFrozenUntilUtc = checkIn.PreviousFrozenUntilUtc,
-        PreviousRule = checkIn.PreviousRule?.ToString()
-    };
 }
 
 internal sealed record RecoveryEventRow
